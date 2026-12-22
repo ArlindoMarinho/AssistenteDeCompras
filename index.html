@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Lista de Compras — Assaí Benfica</title>
+    <meta name="description" content="Lista de compras pessoal organizada por rota de seções.">
+
+    <!-- Configurações PWA (Android, Chrome, iOS/Safari) -->
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Compras Assaí">
+    <link rel="icon" type="image/png" href="./icons/favicon.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+    <!-- Carregamento do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SDK Oficial do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Configuração do Projeto Supabase -->
+    <script src="./config.js"></script>
+
+    <!-- Fonte Inter para máxima legibilidade -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Respeita áreas seguras (notch / barra inferior) quando instalado como app no celular */
+        .safe-top {
+            padding-top: max(0.875rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 pb-32">
+
+    <!-- Cabeçalho Fixo (Sticky) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-lg mx-auto px-4 safe-top pb-3">
+            <!-- Linha Superior: Título, Status Nuvem, Instalar e Botão Desmarcar Tudo -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                    </span>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+                        Lista de Compras — Assaí Benfica
+                    </h1>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                    <!-- Botão Instalar PWA (visível quando suportado pelo navegador) -->
+                    <button
+                        id="btn-install-pwa"
+                        type="button"
+                        class="hidden items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition-colors"
+                        title="Instalar aplicativo no celular"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Instalar</span>
+                    </button>
+
+                    <!-- Botão Sincronização / Login Pessoal Supabase -->
+                    <button
+                        id="btn-cloud-open"
+                        type="button"
+                        class="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-lg transition-colors"
+                        title="Sincronização na nuvem e conta pessoal"
+                    >
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="cloud-status-label" class="hidden sm:inline">Nuvem</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="btn-reset-open"
+                        type="button"
+                        class="text-xs font-medium text-slate-500 hover:text-red-600 active:text-red-700 px-2 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                        title="Desmarcar todos os itens"
+                    >
+                        Desmarcar tudo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso -->
+            <div class="mb-3">
+                <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+                    <span id="progress-text">0 de 31 itens</span>
+                    <span id="progress-percent" class="font-bold text-slate-800">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                        id="progress-bar"
+                        class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out"
+                        style="width: 0%"
+                    ></div>
+                </div>
+            </div>
+
+            <!-- Botões de Filtro Rápido -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Filtrar itens">
+                <button
+                    type="button"
+                    data-filter="all"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                >
+                    Todos
+                </button>
+                <button
+                    type="button"
+                    data-filter="pending"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                >
+                    Faltam
+                </button>
+                <button
+                    type="button"
+                    data-filter="checked"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                >
+                    Pegos
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        <!-- Banner Comemorativo (Oculto até concluir 100%) -->
+        <div
+            id="completion-banner"
+            class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition-all duration-300"
+        >
+            <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-emerald-900">Compra concluída!</h2>
+                <p class="text-xs text-emerald-700 mt-0.5">Todos os itens da lista foram pegos. Pronto para ir aos caixas.</p>
+            </div>
+        </div>
+
+        <!-- Container das Seções da Rota -->
+        <div id="sections-container" class="space-y-4"></div>
+
+        <!-- Estado Vazio para Filtros -->
+        <div id="empty-state" class="hidden text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+            </div>
+            <p id="empty-state-text" class="text-sm font-medium text-slate-500"></p>
+        </div>
+    </main>
+
+    <!-- Barra Inferior Fixa para Adicionar Item Extra -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-3 safe-bottom">
+        <div class="max-w-lg mx-auto">
+            <button
+                id="btn-add-open"
+                type="button"
+                class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Adicionar item extra
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Adicionar Item Extra -->
+    <div id="modal-add" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">Adicionar item extra</h3>
+                <button id="btn-add-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="form-add-item" class="space-y-4">
+                <div>
+                    <label for="input-item-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do item</label>
+                    <input
+                        id="input-item-name"
+                        type="text"
+                        required
+                        placeholder="Ex: Café, Detergente, Leite..."
+                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                    >
+                </div>
+
+                <div>
+                    <label for="select-item-section" class="block text-xs font-semibold text-slate-600 mb-1.5">Seção da rota</label>
+                    <select
+                        id="select-item-section"
+                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                    >
+                        <option value="limpeza">1. Higiene e Limpeza</option>
+                        <option value="mercearia">2. Mercearia</option>
+                        <option value="padaria">3. Padaria</option>
+                        <option value="hortifruti">4. Hortifrúti</option>
+                        <option value="frios">5. Frios, Laticínios e Congelados</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button
+                        type="button"
+                        id="btn-add-cancel"
+                        class="flex-1 py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="submit"
+                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                    >
+                        Adicionar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Desmarcar Tudo -->
+    <div id="modal-reset" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl">
+            <h3 class="text-base font-bold text-slate-900 mb-1.5">Desmarcar todos os itens?</h3>
+            <p class="text-sm text-slate-600 mb-5">
+                Isso vai reiniciar o progresso da sua lista atual. Os itens extras adicionados serão mantidos.
+            </p>
+            <div class="flex gap-2.5">
+                <button
+                    type="button"
+                    id="btn-reset-cancel"
+                    class="flex-1 py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button
+                    type="button"
+                    id="btn-reset-confirm"
+                    class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+                >
+                    Desmarcar tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Sincronização Supabase & Instalação no Celular -->
+    <div id="modal-cloud" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900">Nuvem Pessoal (Supabase)</h3>
+                <button id="btn-cloud-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Feedback de erro/sucesso -->
+            <div id="cloud-feedback" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium"></div>
+
+            <!-- Bloco 1: Configurar chaves caso config.js ainda esteja vazio -->
+            <div id="cloud-setup-box" class="hidden space-y-3 mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Cole a <strong>Project URL</strong> e a <strong>Anon / Publishable Key</strong> do seu projeto Supabase (ou preencha no arquivo <code>config.js</code> do repositório):
+                </p>
+                <div>
+                    <label for="input-sb-url" class="block text-xs font-semibold text-slate-600 mb-1">Project URL</label>
+                    <input
+                        id="input-sb-url"
+                        type="url"
+                        placeholder="https://seuprojeto.supabase.co"
+                        class="w-full px-3 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    >
+                </div>
+                <div>
+                    <label for="input-sb-key" class="block text-xs font-semibold text-slate-600 mb-1">Anon / Publishable Key</label>
+                    <input
+                        id="input-sb-key"
+                        type="text"
+                        placeholder="eyJhbGci... ou sb_publishable_..."
+                        class="w-full px-3 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    >
+                </div>
+                <button
+                    id="btn-save-sb-config"
+                    type="button"
+                    class="w-full py-2.5 px-3 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                >
+                    Salvar conexão Supabase
+                </button>
+            </div>
+
+            <!-- Bloco 2: Formulário de Login Pessoal (quando desconectado) -->
+            <form id="form-cloud-auth" class="hidden space-y-3.5">
+                <p class="text-xs text-slate-600">
+                    Entre com seu e-mail e senha para sincronizar sua lista entre o celular e o computador com segurança (RLS ativo).
+                </p>
+                <div>
+                    <label for="input-auth-email" class="block text-xs font-semibold text-slate-600 mb-1">Seu e-mail</label>
+                    <input
+                        id="input-auth-email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="voce@exemplo.com"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white"
+                    >
+                </div>
+                <div>
+                    <label for="input-auth-password" class="block text-xs font-semibold text-slate-600 mb-1">Senha (mín. 6 caracteres)</label>
+                    <input
+                        id="input-auth-password"
+                        type="password"
+                        required
+                        minlength="6"
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white"
+                    >
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button
+                        type="submit"
+                        id="btn-auth-signin"
+                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                    >
+                        Entrar
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-auth-signup"
+                        class="py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Criar conta
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    id="btn-edit-sb-config"
+                    class="hidden w-full text-center text-xs text-slate-400 hover:text-slate-600 pt-1"
+                >
+                    Alterar URL/Key do Supabase
+                </button>
+            </form>
+
+            <!-- Bloco 3: Conta Conectada -->
+            <div id="cloud-account-box" class="hidden space-y-3.5">
+                <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-emerald-900 truncate" id="cloud-user-email"></p>
+                        <p class="text-[11px] text-emerald-700 mt-0.5" id="cloud-sync-detail">Sincronizado na nuvem</p>
+                    </div>
+                    <span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-500 text-white rounded-full shrink-0">Online</span>
+                </div>
+
+                <div class="flex gap-2.5">
+                    <button
+                        type="button"
+                        id="btn-sync-now"
+                        class="flex-1 py-2.5 px-3 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Sincronizar agora
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-auth-signout"
+                        class="py-2.5 px-3 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
+                    >
+                        Sair
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dica de instalação no celular (iPhone / Android) -->
+            <div id="ios-install-tip" class="mt-4 pt-3.5 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
+                <strong class="text-slate-700">Instalar no celular:</strong>
+                no Android (Chrome), toque em <em>Instalar aplicativo</em> no menu ⋮. No iPhone (Safari), toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Configuração das 5 seções seguindo a rota otimizada e as cores do mapa
+         */
+        const SECTIONS = [
+            {
+                id: 'limpeza',
+                number: 1,
+                title: 'Higiene e Limpeza',
+                theme: {
+                    headerBg: 'bg-blue-50',
+                    headerBorder: 'border-blue-100',
+                    badgeBg: 'bg-blue-600',
+                    text: 'text-blue-900',
+                    counterBg: 'bg-blue-100 text-blue-800',
+                    checkBg: 'bg-blue-600 border-blue-600'
+                },
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>`
+            },
+            {
+                id: 'mercearia',
+                number: 2,
+                title: 'Mercearia',
+                theme: {
+                    headerBg: 'bg-amber-50',
+                    headerBorder: 'border-amber-100',
+                    badgeBg: 'bg-amber-600',
+                    text: 'text-amber-900',
+                    counterBg: 'bg-amber-100 text-amber-800',
+                    checkBg: 'bg-amber-600 border-amber-600'
+                },
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>`
+            },
+            {
+                id: 'padaria',
+                number: 3,
+                title: 'Padaria',
+                theme: {
+                    headerBg: 'bg-yellow-50',
+                    headerBorder: 'border-yellow-200/70',
+                    badgeBg: 'bg-yellow-500',
+                    text: 'text-yellow-900',
+                    counterBg: 'bg-yellow-100 text-yellow-800',
+                    checkBg: 'bg-yellow-500 border-yellow-500'
+                },
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3Z"/><path d="M8 10v2"/><path d="M12 9v3"/><path d="M16 10v2"/></svg>`
+            },
+            {
+                id: 'hortifruti',
+                number: 4,
+                title: 'Hortifrúti',
+                theme: {
+                    headerBg: 'bg-emerald-50',
+                    headerBorder: 'border-emerald-100',
+                    badgeBg: 'bg-emerald-600',
+                    text: 'text-emerald-900',
+                    counterBg: 'bg-emerald-100 text-emerald-800',
+                    checkBg: 'bg-emerald-600 border-emerald-600'
+                },
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.5-5 1.5S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
+            },
+            {
+                id: 'frios',
+                number: 5,
+                title: 'Frios, Laticínios e Congelados',
+                theme: {
+                    headerBg: 'bg-cyan-50',
+                    headerBorder: 'border-cyan-100',
+                    badgeBg: 'bg-cyan-700',
+                    text: 'text-cyan-950',
+                    counterBg: 'bg-cyan-100 text-cyan-900',
+                    checkBg: 'bg-cyan-700 border-cyan-700'
+                },
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`
+            }
+        ];
+
+        /**
+         * Lista inicial com os 31 itens exatos
+         */
+        const INITIAL_ITEMS = [
+            // 1. Higiene e Limpeza (8)
+            { id: 'item-1', name: 'Sabão em pó', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-2', name: 'Amaciante', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-3', name: 'Sabão em barra', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-4', name: 'Veja multiuso laranja', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-5', name: 'Veja multiuso azul', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-6', name: 'Álcool', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-7', name: 'Sabonete', section: 'limpeza', checked: false, isExtra: false },
+            { id: 'item-8', name: 'Pasta de dente', section: 'limpeza', checked: false, isExtra: false },
+
+            // 2. Mercearia (8)
+            { id: 'item-9', name: '2 arroz branco', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-10', name: '1 feijão carioca', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-11', name: '2 macarrão espaguete', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-12', name: '1 macarrão parafuso', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-13', name: 'Tapioca', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-14', name: 'Milho', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-15', name: 'Geleia de morango (até R$ 22)', section: 'mercearia', checked: false, isExtra: false },
+            { id: 'item-16', name: 'Rosquinha', section: 'mercearia', checked: false, isExtra: false },
+
+            // 3. Padaria (2)
+            { id: 'item-17', name: 'Pão de caixa', section: 'padaria', checked: false, isExtra: false },
+            { id: 'item-18', name: 'Pão de hambúrguer', section: 'padaria', checked: false, isExtra: false },
+
+            // 4. Hortifrúti (8)
+            { id: 'item-19', name: '1 cenoura', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-20', name: 'Cebola', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-21', name: '1 pepino', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-22', name: 'Maçã', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-23', name: 'Manga', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-24', name: 'Banana prata', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-25', name: '2 tomates', section: 'hortifruti', checked: false, isExtra: false },
+            { id: 'item-26', name: 'Alface', section: 'hortifruti', checked: false, isExtra: false },
+
+            // 5. Frios, Laticínios e Congelados (5)
+            { id: 'item-27', name: 'Requeijão', section: 'frios', checked: false, isExtra: false },
+            { id: 'item-28', name: 'Queijo prato', section: 'frios', checked: false, isExtra: false },
+            { id: 'item-29', name: 'Polpa de suco', section: 'frios', checked: false, isExtra: false },
+            { id: 'item-30', name: 'Carne de hambúrguer', section: 'frios', checked: false, isExtra: false },
+            { id: 'item-31', name: 'Batata frita', section: 'frios', checked: false, isExtra: false }
+        ];
+
+        const STORAGE_KEY = 'assai_benfica_lista_v1';
+        const DIRTY_SYNC_KEY = 'assai_benfica_pending_sync_v1';
+        const LOCAL_SB_CONFIG_KEY = 'assai_benfica_sb_config_v1';
+
+        // Estado da aplicação
+        let items = loadItems();
+        let currentFilter = 'all'; // 'all' | 'pending' | 'checked'
+
+        // Estado do Supabase
+        let supabaseClient = null;
+        let currentUser = null;
+        let realtimeChannel = null;
+        let syncInFlight = false;
+        let ignoreRealtimeUntil = 0;
+
+        // Referências do DOM
+        const sectionsContainer = document.getElementById('sections-container');
+        const progressText = document.getElementById('progress-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const completionBanner = document.getElementById('completion-banner');
+        const emptyState = document.getElementById('empty-state');
+        const emptyStateText = document.getElementById('empty-state-text');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // Modais
+        const modalAdd = document.getElementById('modal-add');
+        const formAddItem = document.getElementById('form-add-item');
+        const inputItemName = document.getElementById('input-item-name');
+        const selectItemSection = document.getElementById('select-item-section');
+        const modalReset = document.getElementById('modal-reset');
+
+        // Elementos de Nuvem / PWA
+        const modalCloud = document.getElementById('modal-cloud');
+        const cloudStatusDot = document.getElementById('cloud-status-dot');
+        const cloudStatusLabel = document.getElementById('cloud-status-label');
+        const cloudFeedback = document.getElementById('cloud-feedback');
+        const cloudSetupBox = document.getElementById('cloud-setup-box');
+        const formCloudAuth = document.getElementById('form-cloud-auth');
+        const cloudAccountBox = document.getElementById('cloud-account-box');
+        const cloudUserEmail = document.getElementById('cloud-user-email');
+        const cloudSyncDetail = document.getElementById('cloud-sync-detail');
+        const btnEditSbConfig = document.getElementById('btn-edit-sb-config');
+        const btnInstallPwa = document.getElementById('btn-install-pwa');
+
+        /**
+         * Carrega os itens do localStorage com fallback seguro
+         */
+        function loadItems() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao ler localStorage:', error);
+            }
+            return INITIAL_ITEMS.map(item => ({ ...item }));
+        }
+
+        /**
+         * Salva o estado atual no localStorage imediatamente (offline-first)
+         */
+        function saveItemsLocal(markDirty = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                if (markDirty) {
+                    localStorage.setItem(DIRTY_SYNC_KEY, '1');
+                }
+            } catch (error) {
+                console.error('Erro ao salvar no localStorage:', error);
+            }
+        }
+
+        /**
+         * Salva localmente e agenda sincronização em segundo plano com o Supabase
+         */
+        function saveItems() {
+            saveItemsLocal(true);
+            if (currentUser && supabaseClient) {
+                pushSnapshotToCloud();
+            }
+        }
+
+        /**
+         * Alterna o estado de um item (pego / não pego)
+         */
+        function toggleItem(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            item.checked = !item.checked;
+            saveItems();
+            render();
+        }
+
+        /**
+         * Remove qualquer item da lista
+         */
+        function removeItem(event, id) {
+            event.stopPropagation();
+            items = items.filter(i => i.id !== id);
+            saveItems();
+            render();
+        }
+
+        /**
+         * Atualiza a barra de progresso global e o banner de conclusão
+         */
+        function updateProgress() {
+            const total = items.length;
+            const checkedCount = items.filter(i => i.checked).length;
+            const percent = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+
+            progressText.textContent = `${checkedCount} de ${total} ${total === 1 ? 'item' : 'itens'}`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.style.width = `${percent}%`;
+
+            if (total > 0 && checkedCount === total) {
+                completionBanner.classList.remove('hidden');
+            } else {
+                completionBanner.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Atualiza o estilo dos botões de filtro
+         */
+        function updateFilterButtons() {
+            filterButtons.forEach(btn => {
+                const isActive = btn.dataset.filter === currentFilter;
+                if (isActive) {
+                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-xs';
+                } else {
+                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+                }
+            });
+        }
+
+        /**
+         * Escapa caracteres HTML para evitar injeção em itens extras
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Renderiza todas as seções e itens de acordo com o filtro atual
+         */
+        function render() {
+            updateProgress();
+            updateFilterButtons();
+
+            sectionsContainer.innerHTML = '';
+            let visibleItemsCount = 0;
+
+            SECTIONS.forEach(section => {
+                const sectionItems = items.filter(i => i.section === section.id);
+                const sectionChecked = sectionItems.filter(i => i.checked).length;
+                const sectionTotal = sectionItems.length;
+
+                // Filtra itens conforme aba selecionada
+                const filteredItems = sectionItems.filter(item => {
+                    if (currentFilter === 'pending') return !item.checked;
+                    if (currentFilter === 'checked') return item.checked;
+                    return true;
+                });
+
+                if (filteredItems.length === 0) return;
+
+                visibleItemsCount += filteredItems.length;
+
+                const isSectionComplete = sectionTotal > 0 && sectionChecked === sectionTotal;
+
+                // Card da Seção
+                const sectionEl = document.createElement('section');
+                sectionEl.className = 'bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden';
+
+                // Cabeçalho da Seção
+                const headerHtml = `
+                    <div class="${section.theme.headerBg} border-b ${section.theme.headerBorder} px-4 py-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 h-6 rounded-full ${section.theme.badgeBg} text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                ${section.number}
+                            </span>
+                            <span class="${section.theme.text} shrink-0 opacity-85">
+                                ${section.icon}
+                            </span>
+                            <h2 class="text-sm font-bold ${section.theme.text} truncate">
+                                ${section.title}
+                            </h2>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${isSectionComplete ? 'bg-emerald-500 text-white' : section.theme.counterBg}">
+                            ${sectionChecked}/${sectionTotal}
+                        </span>
+                    </div>
+                `;
+
+                // Lista de Itens da Seção
+                const listEl = document.createElement('ul');
+                listEl.className = 'divide-y divide-slate-100';
+
+                filteredItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = `flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer select-none transition-colors active:bg-slate-100 ${item.checked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}`;
+                    li.setAttribute('role', 'checkbox');
+                    li.setAttribute('aria-checked', item.checked ? 'true' : 'false');
+                    li.addEventListener('click', () => toggleItem(item.id));
+
+                    const checkboxClasses = item.checked
+                        ? `${section.theme.checkBg} text-white scale-100`
+                        : 'border-slate-300 bg-white text-transparent';
+
+                    const textClasses = item.checked
+                        ? 'line-through text-slate-400'
+                        : 'text-slate-800 font-medium';
+
+                    li.innerHTML = `
+                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${checkboxClasses}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <span class="text-sm sm:text-base transition-all duration-200 leading-snug break-words ${textClasses}">
+                                ${escapeHtml(item.name)}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            class="btn-delete-item p-2 -mr-2 text-slate-400 hover:text-red-500 active:text-red-600 rounded-lg transition-colors shrink-0"
+                            title="Remover item"
+                            aria-label="Remover item"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    `;
+
+                    const deleteBtn = li.querySelector('.btn-delete-item');
+                    deleteBtn.addEventListener('click', (e) => removeItem(e, item.id));
+
+                    listEl.appendChild(li);
+                });
+
+                sectionEl.innerHTML = headerHtml;
+                sectionEl.appendChild(listEl);
+                sectionsContainer.appendChild(sectionEl);
+            });
+
+            // Exibe mensagem caso o filtro atual não tenha itens
+            if (visibleItemsCount === 0) {
+                emptyState.classList.remove('hidden');
+                if (currentFilter === 'pending') {
+                    emptyStateText.textContent = 'Nenhum item faltando! Você já pegou tudo.';
+                } else if (currentFilter === 'checked') {
+                    emptyStateText.textContent = 'Você ainda não marcou nenhum item como pego.';
+                } else {
+                    emptyStateText.textContent = 'Sua lista está vazia.';
+                }
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // INTEGRAÇÃO SUPABASE (AUTH PESSOAL + BANCO RLS + OFFLINE-FIRST + REALTIME)
+        // =========================================================================
+
+        function getSupabaseCredentials() {
+            const fromFile = window.SUPABASE_CONFIG || {};
+            if (fromFile.url && fromFile.anonKey) {
+                return { url: fromFile.url.trim(), anonKey: fromFile.anonKey.trim(), source: 'file' };
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem(LOCAL_SB_CONFIG_KEY) || 'null');
+                if (saved && saved.url && saved.anonKey) {
+                    return { url: saved.url.trim(), anonKey: saved.anonKey.trim(), source: 'local' };
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function setCloudIndicator(state, detailText) {
+            // state: 'unconfigured' | 'signed_out' | 'syncing' | 'synced' | 'offline'
+            const dotMap = {
+                unconfigured: 'bg-slate-400',
+                signed_out: 'bg-slate-400',
+                syncing: 'bg-amber-400 animate-pulse',
+                synced: 'bg-emerald-500',
+                offline: 'bg-amber-500'
+            };
+            const labelMap = {
+                unconfigured: 'Nuvem',
+                signed_out: 'Entrar',
+                syncing: 'Salvando...',
+                synced: 'Salvo',
+                offline: 'Offline'
+            };
+            cloudStatusDot.className = `w-2 h-2 rounded-full ${dotMap[state] || 'bg-slate-400'}`;
+            cloudStatusLabel.textContent = labelMap[state] || 'Nuvem';
+            if (detailText && cloudSyncDetail) {
+                cloudSyncDetail.textContent = detailText;
+            }
+        }
+
+        function showCloudFeedback(message, isError = false) {
+            if (!message) {
+                cloudFeedback.classList.add('hidden');
+                return;
+            }
+            cloudFeedback.textContent = message;
+            cloudFeedback.className = `mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium ${
+                isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+            }`;
+            cloudFeedback.classList.remove('hidden');
+        }
+
+        function updateCloudModalView(forceEditConfig = false) {
+            const creds = getSupabaseCredentials();
+            showCloudFeedback('');
+
+            if (!creds || forceEditConfig) {
+                cloudSetupBox.classList.remove('hidden');
+                formCloudAuth.classList.add('hidden');
+                cloudAccountBox.classList.add('hidden');
+                if (creds) {
+                    document.getElementById('input-sb-url').value = creds.url;
+                    document.getElementById('input-sb-key').value = creds.anonKey;
+                }
+                return;
+            }
+
+            cloudSetupBox.classList.add('hidden');
+
+            if (currentUser) {
+                formCloudAuth.classList.add('hidden');
+                cloudAccountBox.classList.remove('hidden');
+                cloudUserEmail.textContent = currentUser.email || 'Conta conectada';
+            } else {
+                cloudAccountBox.classList.add('hidden');
+                formCloudAuth.classList.remove('hidden');
+                if (creds.source === 'local') {
+                    btnEditSbConfig.classList.remove('hidden');
+                } else {
+                    btnEditSbConfig.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * Envia o snapshot local atual para a tabela shopping_items do usuário
+         */
+        async function pushSnapshotToCloud() {
+            if (!supabaseClient || !currentUser) return;
+            if (!navigator.onLine) {
+                setCloudIndicator('offline', 'Sem internet — alterações salvas no celular');
+                return;
+            }
+            if (syncInFlight) return;
+
+            syncInFlight = true;
+            setCloudIndicator('syncing', 'Sincronizando alterações...');
+
+            try {
+                ignoreRealtimeUntil = Date.now() + 2500;
+
+                const rows = items.map((item, index) => ({
+                    user_id: currentUser.id,
+                    item_key: item.id,
+                    name: item.name,
+                    section: item.section,
+                    checked: Boolean(item.checked),
+                    is_extra: Boolean(item.isExtra),
+                    position: index,
+                    updated_at: new Date().toISOString()
+                }));
+
+                if (rows.length > 0) {
+                    const { error: upsertError } = await supabaseClient
+                        .from('shopping_items')
+                        .upsert(rows, { onConflict: 'user_id,item_key' });
+                    if (upsertError) throw upsertError;
+                }
+
+                // Remove do banco itens que foram excluídos localmente
+                const { data: existingRows, error: fetchError } = await supabaseClient
+                    .from('shopping_items')
+                    .select('item_key')
+                    .eq('user_id', currentUser.id);
+                if (fetchError) throw fetchError;
+
+                const activeKeys = new Set(items.map(i => i.id));
+                const keysToDelete = (existingRows || [])
+                    .map(r => r.item_key)
+                    .filter(k => !activeKeys.has(k));
+
+                if (keysToDelete.length > 0) {
+                    const { error: delError } = await supabaseClient
+                        .from('shopping_items')
+                        .delete()
+                        .eq('user_id', currentUser.id)
+                        .in('item_key', keysToDelete);
+                    if (delError) throw delError;
+                }
+
+                localStorage.removeItem(DIRTY_SYNC_KEY);
+                setCloudIndicator('synced', 'Sincronizado com o Supabase');
+            } catch (error) {
+                console.error('Erro ao sincronizar com Supabase:', error);
+                setCloudIndicator('offline', 'Pendente de envio (salvo no celular)');
+            } finally {
+                syncInFlight = false;
+            }
+        }
+
+        /**
+         * Busca a lista do Supabase; se estiver vazia no primeiro acesso, envia os 31 itens atuais
+         */
+        async function pullOrSeedFromCloud() {
+            if (!supabaseClient || !currentUser) return;
+
+            // Se houve edição offline pendente antes de reconectar, prioriza enviar o estado local
+            if (localStorage.getItem(DIRTY_SYNC_KEY) === '1' && navigator.onLine) {
+                await pushSnapshotToCloud();
+                return;
+            }
+
+            setCloudIndicator('syncing', 'Carregando lista da nuvem...');
+            try {
+                const { data, error } = await supabaseClient
+                    .from('shopping_items')
+                    .select('item_key, name, section, checked, is_extra, position')
+                    .eq('user_id', currentUser.id)
+                    .order('position', { ascending: true });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    // Primeiro login: popula o banco com a lista atual
+                    await pushSnapshotToCloud();
+                } else {
+                    items = data.map(row => ({
+                        id: row.item_key,
+                        name: row.name,
+                        section: row.section,
+                        checked: Boolean(row.checked),
+                        isExtra: Boolean(row.is_extra)
+                    }));
+                    saveItemsLocal(false);
+                    render();
+                    setCloudIndicator('synced', 'Sincronizado com o Supabase');
+                }
+            } catch (error) {
+                console.error('Erro ao buscar dados do Supabase:', error);
+                setCloudIndicator('offline', 'Modo offline — usando lista salva no celular');
+            }
+        }
+
+        function subscribeRealtime() {
+            if (!supabaseClient || !currentUser) return;
+            if (realtimeChannel) {
+                supabaseClient.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+
+            realtimeChannel = supabaseClient
+                .channel('shopping-items-sync')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'shopping_items',
+                        filter: `user_id=eq.${currentUser.id}`
+                    },
+                    () => {
+                        if (Date.now() < ignoreRealtimeUntil || syncInFlight) return;
+                        pullOrSeedFromCloud();
+                    }
+                )
+                .subscribe();
+        }
+
+        async function initSupabase() {
+            const creds = getSupabaseCredentials();
+            if (!creds || !window.supabase) {
+                setCloudIndicator('unconfigured');
+                return;
+            }
+
+            try {
+                supabaseClient = window.supabase.createClient(creds.url, creds.anonKey);
+
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                currentUser = session ? session.user : null;
+
+                if (currentUser) {
+                    // Limpa flag inicial caso ainda não houvesse login anterior
+                    await pullOrSeedFromCloud();
+                    subscribeRealtime();
+                } else {
+                    setCloudIndicator('signed_out');
+                }
+
+                supabaseClient.auth.onAuthStateChange(async (event, sessionNow) => {
+                    const nextUser = sessionNow ? sessionNow.user : null;
+                    const changedUser = (currentUser?.id || null) !== (nextUser?.id || null);
+                    currentUser = nextUser;
+                    updateCloudModalView();
+
+                    if (currentUser && changedUser) {
+                        localStorage.removeItem(DIRTY_SYNC_KEY);
+                        await pullOrSeedFromCloud();
+                        subscribeRealtime();
+                    } else if (!currentUser) {
+                        if (realtimeChannel) {
+                            supabaseClient.removeChannel(realtimeChannel);
+                            realtimeChannel = null;
+                        }
+                        setCloudIndicator('signed_out');
+                    }
+                });
+            } catch (error) {
+                console.error('Erro ao inicializar cliente Supabase:', error);
+                setCloudIndicator('unconfigured');
+            }
+        }
+
+        // Sincroniza automaticamente quando o sinal do celular voltar no mercado
+        window.addEventListener('online', () => {
+            if (currentUser && supabaseClient) {
+                if (localStorage.getItem(DIRTY_SYNC_KEY) === '1') {
+                    pushSnapshotToCloud();
+                } else {
+                    pullOrSeedFromCloud();
+                }
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            if (currentUser) {
+                setCloudIndicator('offline', 'Sem internet — funcionando offline');
+            }
+        });
+
+        // =========================================================================
+        // EVENTOS DE INTERFACE
+        // =========================================================================
+
+        // Eventos dos filtros
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        // Eventos do Modal: Adicionar Item Extra
+        function openAddModal() {
+            modalAdd.classList.remove('hidden');
+            setTimeout(() => inputItemName.focus(), 50);
+        }
+
+        function closeAddModal() {
+            modalAdd.classList.add('hidden');
+            formAddItem.reset();
+        }
+
+        document.getElementById('btn-add-open').addEventListener('click', openAddModal);
+        document.getElementById('btn-add-close').addEventListener('click', closeAddModal);
+        document.getElementById('btn-add-cancel').addEventListener('click', closeAddModal);
+        modalAdd.addEventListener('click', (e) => {
+            if (e.target === modalAdd) closeAddModal();
+        });
+
+        formAddItem.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = inputItemName.value.trim();
+            const section = selectItemSection.value;
+            if (!name) return;
+
+            items.push({
+                id: 'extra-' + Date.now(),
+                name,
+                section,
+                checked: false,
+                isExtra: true
+            });
+
+            saveItems();
+            closeAddModal();
+            if (currentFilter === 'checked') {
+                currentFilter = 'all';
+            }
+            render();
+        });
+
+        // Eventos do Modal: Desmarcar Tudo
+        function openResetModal() {
+            modalReset.classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            modalReset.classList.add('hidden');
+        }
+
+        document.getElementById('btn-reset-open').addEventListener('click', openResetModal);
+        document.getElementById('btn-reset-cancel').addEventListener('click', closeResetModal);
+        modalReset.addEventListener('click', (e) => {
+            if (e.target === modalReset) closeResetModal();
+        });
+
+        document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+            items.forEach(item => {
+                item.checked = false;
+            });
+            saveItems();
+            closeResetModal();
+            render();
+        });
+
+        // Eventos do Modal: Nuvem Pessoal (Supabase)
+        function openCloudModal() {
+            updateCloudModalView();
+            modalCloud.classList.remove('hidden');
+        }
+
+        function closeCloudModal() {
+            modalCloud.classList.add('hidden');
+        }
+
+        document.getElementById('btn-cloud-open').addEventListener('click', openCloudModal);
+        document.getElementById('btn-cloud-close').addEventListener('click', closeCloudModal);
+        modalCloud.addEventListener('click', (e) => {
+            if (e.target === modalCloud) closeCloudModal();
+        });
+
+        document.getElementById('btn-save-sb-config').addEventListener('click', async () => {
+            const url = document.getElementById('input-sb-url').value.trim();
+            const anonKey = document.getElementById('input-sb-key').value.trim();
+            if (!url || !anonKey) {
+                showCloudFeedback('Preencha a Project URL e a Anon Key.', true);
+                return;
+            }
+            localStorage.setItem(LOCAL_SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+            await initSupabase();
+            updateCloudModalView();
+            showCloudFeedback('Conexão Supabase salva! Agora entre ou crie sua conta.');
+        });
+
+        btnEditSbConfig.addEventListener('click', () => {
+            updateCloudModalView(true);
+        });
+
+        formCloudAuth.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!supabaseClient) return;
+            const email = document.getElementById('input-auth-email').value.trim();
+            const password = document.getElementById('input-auth-password').value;
+
+            showCloudFeedback('Entrando...');
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                showCloudFeedback('Erro ao entrar: ' + error.message, true);
+                return;
+            }
+            showCloudFeedback('Login realizado com sucesso!');
+            updateCloudModalView();
+        });
+
+        document.getElementById('btn-auth-signup').addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            const email = document.getElementById('input-auth-email').value.trim();
+            const password = document.getElementById('input-auth-password').value;
+            if (!email || password.length < 6) {
+                showCloudFeedback('Informe seu e-mail e uma senha de pelo menos 6 caracteres.', true);
+                return;
+            }
+
+            showCloudFeedback('Criando sua conta...');
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) {
+                showCloudFeedback('Erro ao criar conta: ' + error.message, true);
+                return;
+            }
+            if (data.session) {
+                showCloudFeedback('Conta criada e conectada!');
+                updateCloudModalView();
+            } else {
+                showCloudFeedback('Conta criada! Verifique seu e-mail para confirmar (ou desative "Confirm email" no painel Auth do Supabase).');
+            }
+        });
+
+        document.getElementById('btn-sync-now').addEventListener('click', async () => {
+            if (localStorage.getItem(DIRTY_SYNC_KEY) === '1') {
+                await pushSnapshotToCloud();
+            } else {
+                await pullOrSeedFromCloud();
+            }
+            showCloudFeedback('Lista sincronizada com sucesso!');
+        });
+
+        document.getElementById('btn-auth-signout').addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            updateCloudModalView();
+        });
+
+        // =========================================================================
+        // REGISTRO DO PWA (SERVICE WORKER + BOTÃO DE INSTALAÇÃO)
+        // =========================================================================
+
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            btnInstallPwa.classList.remove('hidden');
+            btnInstallPwa.classList.add('flex');
+        });
+
+        btnInstallPwa.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            btnInstallPwa.classList.add('hidden');
+            btnInstallPwa.classList.remove('flex');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            btnInstallPwa.classList.add('hidden');
+            btnInstallPwa.classList.remove('flex');
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Falha ao registrar Service Worker:', err);
+                });
+            });
+        }
+
+        // Inicialização
+        render();
+        initSupabase();
+    </script>
+</body>
+</html>
