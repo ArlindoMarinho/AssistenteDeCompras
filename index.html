@@ -251,18 +251,28 @@
         </div>
     </main>
 
-    <!-- Barra Inferior Fixa para Adicionar Item -->
+    <!-- Barra Inferior Fixa para Adicionar ou Importar Lista -->
     <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-3 safe-bottom">
-        <div class="max-w-lg mx-auto">
+        <div class="max-w-lg mx-auto flex gap-2.5">
+            <button
+                id="btn-import-open"
+                type="button"
+                class="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-sm py-3.5 px-3 rounded-xl transition-all"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <span>Importar lista</span>
+            </button>
             <button
                 id="btn-add-open"
                 type="button"
-                class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all"
+                class="flex-1 flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-3 rounded-xl shadow-sm transition-all"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                Adicionar item
+                <span>Adicionar item</span>
             </button>
         </div>
     </div>
@@ -292,7 +302,10 @@
                 </div>
 
                 <div>
-                    <label for="select-item-section" class="block text-xs font-semibold text-slate-600 mb-1.5">Seção da rota</label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="select-item-section" class="block text-xs font-semibold text-slate-600">Categoria</label>
+                        <span id="add-auto-hint" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+                    </div>
                     <select
                         id="select-item-section"
                         class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
@@ -321,6 +334,107 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: Importar Lista (Colar Texto ou Arquivo .txt) -->
+    <div id="modal-import" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <h3 class="text-base font-bold text-slate-900">Importar lista</h3>
+                <button id="btn-import-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Etapa 1: Colar texto ou carregar arquivo .txt -->
+            <div id="import-step-input" class="space-y-3.5 overflow-y-auto">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Cole sua lista abaixo (um item por linha ou separados por vírgula) ou escolha um arquivo <strong>.txt</strong>. As categorias serão preenchidas automaticamente.
+                </p>
+
+                <div>
+                    <textarea
+                        id="textarea-import"
+                        rows="6"
+                        placeholder="Ex:&#10;2 arroz branco&#10;feijão carioca&#10;sabão em pó, amaciante&#10;alface, 2 tomates&#10;queijo prato"
+                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all resize-none"
+                    ></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <input id="input-import-file" type="file" accept=".txt,text/plain" class="hidden">
+                    <button
+                        type="button"
+                        id="btn-import-file"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-colors"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span>Carregar arquivo .txt</span>
+                    </button>
+                    <span id="import-file-status" class="text-[11px] text-slate-500 truncate"></span>
+                </div>
+
+                <div id="import-input-error" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200"></div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button
+                        type="button"
+                        id="btn-import-cancel"
+                        class="flex-1 py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-import-analyze"
+                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                    >
+                        Categorizar itens
+                    </button>
+                </div>
+            </div>
+
+            <!-- Etapa 2: Prévia editável com categorias sugeridas -->
+            <div id="import-step-preview" class="hidden flex-col min-h-0 flex-1 space-y-3">
+                <div class="flex items-center justify-between gap-2 shrink-0">
+                    <p id="import-preview-summary" class="text-xs font-medium text-slate-600"></p>
+                    <button
+                        type="button"
+                        id="btn-import-back"
+                        class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline shrink-0"
+                    >
+                        Editar texto
+                    </button>
+                </div>
+
+                <div id="import-preview-list" class="overflow-y-auto space-y-2 pr-0.5 max-h-[48vh]"></div>
+
+                <p class="text-[11px] text-slate-500 shrink-0">
+                    Ajustes feitos na categoria são salvos no seu aprendizado pessoal para as próximas listas.
+                </p>
+
+                <div class="flex gap-2.5 pt-1 shrink-0">
+                    <button
+                        type="button"
+                        id="btn-import-back-2"
+                        class="py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Voltar
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-import-confirm"
+                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                    >
+                        Adicionar itens
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -446,10 +560,14 @@
         const STORAGE_KEY = 'assistente_compras_lista_v2';
         const DIRTY_SYNC_KEY = 'assai_benfica_pending_sync_v1';
         const LOCAL_SB_CONFIG_KEY = 'assai_benfica_sb_config_v1';
+        const CATEGORY_PREFS_KEY = 'assistente_compras_category_prefs_v1';
 
         // Estado da aplicação
         let items = loadItems();
+        let userCategoryPrefs = loadCategoryPrefs();
         let currentFilter = 'all'; // 'all' | 'pending' | 'checked'
+        let addModalManualCategory = false;
+        let importPreviewItems = [];
 
         // Estado do Supabase
         let supabaseClient = null;
@@ -473,7 +591,20 @@
         const formAddItem = document.getElementById('form-add-item');
         const inputItemName = document.getElementById('input-item-name');
         const selectItemSection = document.getElementById('select-item-section');
+        const addAutoHint = document.getElementById('add-auto-hint');
         const modalReset = document.getElementById('modal-reset');
+
+        // Modal de Importação
+        const modalImport = document.getElementById('modal-import');
+        const importStepInput = document.getElementById('import-step-input');
+        const importStepPreview = document.getElementById('import-step-preview');
+        const textareaImport = document.getElementById('textarea-import');
+        const inputImportFile = document.getElementById('input-import-file');
+        const importFileStatus = document.getElementById('import-file-status');
+        const importInputError = document.getElementById('import-input-error');
+        const importPreviewSummary = document.getElementById('import-preview-summary');
+        const importPreviewList = document.getElementById('import-preview-list');
+        const btnImportConfirm = document.getElementById('btn-import-confirm');
 
         // Telas e Login
         const loadingScreen = document.getElementById('loading-screen');
@@ -700,7 +831,7 @@
             if (visibleItemsCount === 0) {
                 emptyState.classList.remove('hidden');
                 if (items.length === 0) {
-                    emptyStateText.textContent = 'Sua lista está vazia. Toque em "Adicionar item" para começar.';
+                    emptyStateText.textContent = 'Sua lista está vazia. Use "Adicionar item" ou "Importar lista" para começar.';
                 } else if (currentFilter === 'pending') {
                     emptyStateText.textContent = 'Nenhum item faltando! Você já pegou tudo.';
                 } else if (currentFilter === 'checked') {
@@ -711,6 +842,364 @@
             } else {
                 emptyState.classList.add('hidden');
             }
+        }
+
+        // =========================================================================
+        // CATEGORIZAÇÃO INTELIGENTE LOCAL + APRENDIZADO PESSOAL
+        // =========================================================================
+
+        /**
+         * Frases compostas avaliadas primeiro para evitar falsos positivos
+         * (ex: "batata frita" -> frios, "pao de hamburguer" -> padaria, "geleia de morango" -> mercearia)
+         */
+        const PHRASE_RULES = [
+            // Padaria
+            { phrase: 'pao de hamburguer', section: 'padaria' },
+            { phrase: 'pao de forma', section: 'padaria' },
+            { phrase: 'pao de caixa', section: 'padaria' },
+            { phrase: 'pao frances', section: 'padaria' },
+            { phrase: 'pao de hot dog', section: 'padaria' },
+            { phrase: 'pao de leite', section: 'padaria' },
+            { phrase: 'pao integral', section: 'padaria' },
+            { phrase: 'pao sirio', section: 'padaria' },
+            { phrase: 'pao australiano', section: 'padaria' },
+            { phrase: 'pao de alho', section: 'padaria' },
+            { phrase: 'pao de queijo congelado', section: 'frios' },
+            { phrase: 'pao de queijo', section: 'padaria' },
+
+            // Frios, Laticínios e Congelados
+            { phrase: 'batata frita', section: 'frios' },
+            { phrase: 'polpa de suco', section: 'frios' },
+            { phrase: 'polpa de fruta', section: 'frios' },
+            { phrase: 'carne de hamburguer', section: 'frios' },
+            { phrase: 'carne moida', section: 'frios' },
+            { phrase: 'peito de frango', section: 'frios' },
+            { phrase: 'file de frango', section: 'frios' },
+            { phrase: 'peito de peru', section: 'frios' },
+            { phrase: 'queijo prato', section: 'frios' },
+            { phrase: 'queijo minas', section: 'frios' },
+            { phrase: 'queijo coalho', section: 'frios' },
+            { phrase: 'cream cheese', section: 'frios' },
+            { phrase: 'leite fermentado', section: 'frios' },
+            { phrase: 'massa folhada', section: 'frios' },
+            { phrase: 'massa de pastel', section: 'frios' },
+            { phrase: 'pizza congelada', section: 'frios' },
+            { phrase: 'lasanha congelada', section: 'frios' },
+
+            // Higiene e Limpeza
+            { phrase: 'sabao em po', section: 'limpeza' },
+            { phrase: 'sabao em barra', section: 'limpeza' },
+            { phrase: 'sabao liquido', section: 'limpeza' },
+            { phrase: 'pasta de dente', section: 'limpeza' },
+            { phrase: 'creme dental', section: 'limpeza' },
+            { phrase: 'escova de dente', section: 'limpeza' },
+            { phrase: 'fio dental', section: 'limpeza' },
+            { phrase: 'enxaguante bucal', section: 'limpeza' },
+            { phrase: 'agua sanitaria', section: 'limpeza' },
+            { phrase: 'papel higienico', section: 'limpeza' },
+            { phrase: 'papel toalha', section: 'limpeza' },
+            { phrase: 'saco de lixo', section: 'limpeza' },
+            { phrase: 'palha de aco', section: 'limpeza' },
+            { phrase: 'limpa vidros', section: 'limpeza' },
+            { phrase: 'lustra moveis', section: 'limpeza' },
+            { phrase: 'tira manchas', section: 'limpeza' },
+            { phrase: 'lava roupas', section: 'limpeza' },
+            { phrase: 'lava loucas', section: 'limpeza' },
+            { phrase: 'lenco umedecido', section: 'limpeza' },
+            { phrase: 'protetor solar', section: 'limpeza' },
+            { phrase: 'pano de chao', section: 'limpeza' },
+            { phrase: 'pano de prato', section: 'limpeza' },
+            { phrase: 'alcool em gel', section: 'limpeza' },
+
+            // Mercearia
+            { phrase: 'extrato de tomate', section: 'mercearia' },
+            { phrase: 'molho de tomate', section: 'mercearia' },
+            { phrase: 'massa de tomate', section: 'mercearia' },
+            { phrase: 'geleia de morango', section: 'mercearia' },
+            { phrase: 'leite condensado', section: 'mercearia' },
+            { phrase: 'creme de leite', section: 'mercearia' },
+            { phrase: 'leite em po', section: 'mercearia' },
+            { phrase: 'leite de coco', section: 'mercearia' },
+            { phrase: 'doce de leite', section: 'mercearia' },
+            { phrase: 'batata palha', section: 'mercearia' },
+            { phrase: 'farinha de trigo', section: 'mercearia' },
+            { phrase: 'farinha de mandioca', section: 'mercearia' },
+            { phrase: 'farinha de rosca', section: 'mercearia' },
+            { phrase: 'azeite de oliva', section: 'mercearia' },
+            { phrase: 'oleo de soja', section: 'mercearia' },
+            { phrase: 'oleo de girassol', section: 'mercearia' },
+            { phrase: 'agua mineral', section: 'mercearia' },
+            { phrase: 'agua de coco', section: 'mercearia' },
+            { phrase: 'suco de caixinha', section: 'mercearia' },
+            { phrase: 'suco de uva', section: 'mercearia' },
+            { phrase: 'cafe soluvel', section: 'mercearia' },
+            { phrase: 'papel aluminio', section: 'mercearia' },
+            { phrase: 'papel manteiga', section: 'mercearia' },
+            { phrase: 'plastico filme', section: 'mercearia' },
+            { phrase: 'milho de pipoca', section: 'mercearia' },
+            { phrase: 'milho em conserva', section: 'mercearia' },
+
+            // Hortifrúti
+            { phrase: 'cheiro verde', section: 'hortifruti' },
+            { phrase: 'batata doce', section: 'hortifruti' },
+            { phrase: 'couve flor', section: 'hortifruti' },
+            { phrase: 'milho verde', section: 'hortifruti' },
+            { phrase: 'banana prata', section: 'hortifruti' },
+            { phrase: 'banana nanica', section: 'hortifruti' },
+            { phrase: 'alho poro', section: 'hortifruti' },
+            { phrase: 'tomate cereja', section: 'hortifruti' }
+        ];
+
+        const KEYWORD_MAP = {
+            limpeza: [
+                'sabao', 'amaciante', 'detergente', 'veja', 'multiuso', 'desinfetante',
+                'candida', 'qboa', 'cloro', 'alcool', 'esponja', 'bombril', 'rodo',
+                'vassoura', 'lixo', 'guardanapo', 'sabonete', 'shampoo', 'xampu',
+                'condicionador', 'desodorante', 'absorvente', 'fralda', 'algodao',
+                'cotonete', 'hidratante', 'barbeador', 'gilete', 'inseticida', 'sbp',
+                'naftalina', 'vanish', 'alvejante', 'saponaceo', 'cif', 'pinho',
+                'lysoform', 'omo', 'ariel', 'ype', 'downy', 'comfort', 'colgate',
+                'oralb', 'listerine', 'rexona', 'dove', 'nivea', 'perfume', 'escova',
+                'odorizador', 'glade', 'bomar', 'bucha', 'flanela', 'luva'
+            ],
+            mercearia: [
+                'arroz', 'feijao', 'macarrao', 'espaguete', 'parafuso', 'penne',
+                'miojo', 'lamen', 'farinha', 'trigo', 'tapioca', 'cuscuz', 'fuba',
+                'polvilho', 'aveia', 'granola', 'cereal', 'acucar', 'adocante', 'sal',
+                'cafe', 'cha', 'achocolatado', 'nescau', 'toddy', 'oleo', 'azeite',
+                'vinagre', 'molho', 'ketchup', 'catchup', 'mostarda', 'maionese',
+                'shoyu', 'tempero', 'sazon', 'caldo', 'knorr', 'milho', 'ervilha',
+                'azeitona', 'palmito', 'atum', 'sardinha', 'geleia', 'mel', 'goiabada',
+                'pacoca', 'chocolate', 'bombom', 'biscoito', 'bolacha', 'rosquinha',
+                'salgadinho', 'amendoim', 'castanha', 'pipoca', 'gelatina', 'fermento',
+                'refrigerante', 'coca', 'guarana', 'fanta', 'cerveja', 'vinho', 'suco',
+                'leite', 'nescafe', 'capuccino', 'cappuccino', 'canela', 'oregano',
+                'pimenta', 'colorau', 'cominho', 'curry', 'paprica', 'lentilha',
+                'grao', 'soja', 'quinoa', 'chia', 'linhaca', 'nutella', 'barra'
+            ],
+            padaria: [
+                'pao', 'paes', 'bisnaguinha', 'brioche', 'baguete', 'ciabatta',
+                'torrada', 'bolo', 'broa', 'torta', 'croissant', 'sonho', 'pastel',
+                'empada', 'coxinha', 'esfiha', 'salgado', 'panetone', 'chocotone',
+                'focaccia', 'rocambole', 'cueca'
+            ],
+            hortifruti: [
+                'alface', 'rucula', 'agriao', 'espinafre', 'couve', 'repolho',
+                'brocolis', 'tomate', 'cebola', 'alho', 'cenoura', 'batata', 'mandioca',
+                'aipim', 'macaxeira', 'inhame', 'abobora', 'abobrinha', 'pepino',
+                'pimentao', 'berinjela', 'chuchu', 'beterraba', 'quiabo', 'vagem',
+                'salsinha', 'cebolinha', 'coentro', 'hortela', 'manjericao', 'gengibre',
+                'limao', 'laranja', 'mexerica', 'tangerina', 'ponkan', 'maca', 'banana',
+                'manga', 'mamao', 'melao', 'melancia', 'uva', 'morango', 'abacaxi',
+                'pera', 'pessego', 'ameixa', 'kiwi', 'abacate', 'goiaba', 'maracuja',
+                'caju', 'coco', 'ovo', 'ovos', 'rabanete', 'nabo', 'jiló', 'jilo',
+                'maxixe', 'palmito', 'acerola', 'pitaya', 'caqui', 'figo', 'romã',
+                'roma', 'carambola', 'framboesa', 'mirtilo', 'amora', 'salada'
+            ],
+            frios: [
+                'queijo', 'mussarela', 'mucarela', 'parmesao', 'cheddar', 'provolone',
+                'gorgonzola', 'brie', 'ricota', 'cottage', 'requeijao', 'manteiga',
+                'margarina', 'iogurte', 'yakult', 'coalhada', 'nata', 'chantilly',
+                'presunto', 'salame', 'mortadela', 'blanquet', 'bacon', 'linguica',
+                'salsicha', 'calabresa', 'paio', 'carne', 'patinho', 'alcatra',
+                'picanha', 'acem', 'musculo', 'costela', 'maminha', 'fraldinha',
+                'contrafile', 'coxao', 'bife', 'hamburguer', 'frango', 'sobrecoxa',
+                'coxa', 'asa', 'file', 'peixe', 'tilapia', 'salmao', 'sardinha',
+                'camarao', 'bacalhau', 'porco', 'bisteca', 'lombo', 'pernil',
+                'congelado', 'nuggets', 'lasanha', 'pizza', 'polpa', 'acai',
+                'sorvete', 'picole', 'danone', 'activia', 'toddynho', 'chamyto',
+                'empanado', 'steak', 'kibe', 'almondega'
+            ]
+        };
+
+        /**
+         * Normaliza o nome de um item removendo acentos, quantidades iniciais e observações entre parênteses
+         */
+        function normalizeItemForMatching(rawName) {
+            return String(rawName || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\([^)]*\)/g, ' ')
+                .replace(/^\s*(?:\d+(?:[.,/]\d+)?\s*(?:kg|g|gr|mg|ml|l|lt|un|und|unid|unidades?|pct|pcts|pacotes?|cx|cxs|caixas?|lata|latas|garrafa|garrafas|dz|duzia|duzias|bandeja|bandejas|maco|macos|pote|potes|x)?\b\s*(?:de\s+)?)+/i, '')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function loadCategoryPrefs() {
+            try {
+                const raw = localStorage.getItem(CATEGORY_PREFS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao ler preferências de categoria:', error);
+            }
+            return {};
+        }
+
+        function saveCategoryPrefsLocal() {
+            try {
+                localStorage.setItem(CATEGORY_PREFS_KEY, JSON.stringify(userCategoryPrefs));
+            } catch (error) {
+                console.error('Erro ao salvar preferências de categoria:', error);
+            }
+        }
+
+        /**
+         * Classifica um item usando:
+         * 1) Aprendizado pessoal do usuário
+         * 2) Frases compostas do dicionário local
+         * 3) Palavras-chave do dicionário local
+         * 4) Fallback para Mercearia
+         */
+        function categorizeItem(rawName) {
+            const normalized = normalizeItemForMatching(rawName);
+            if (!normalized) {
+                return { section: 'mercearia', source: 'fallback' };
+            }
+
+            // 1. Aprendizado pessoal (match exato ou contendo chave aprendida mais longa)
+            if (userCategoryPrefs[normalized]) {
+                return { section: userCategoryPrefs[normalized], source: 'learned' };
+            }
+            const learnedKeys = Object.keys(userCategoryPrefs).sort((a, b) => b.length - a.length);
+            for (const key of learnedKeys) {
+                if (key.length >= 3 && (normalized === key || normalized.includes(key))) {
+                    return { section: userCategoryPrefs[key], source: 'learned' };
+                }
+            }
+
+            // 2. Frases compostas específicas
+            for (const rule of PHRASE_RULES) {
+                if (normalized.includes(rule.phrase)) {
+                    return { section: rule.section, source: 'auto' };
+                }
+            }
+
+            // 3. Palavras-chave individuais (com tolerância a plural simples em "s" / "es")
+            const words = normalized.split(' ').filter(Boolean);
+            for (const word of words) {
+                const candidates = [word];
+                if (word.endsWith('s') && word.length > 3) candidates.push(word.slice(0, -1));
+                if (word.endsWith('es') && word.length > 4) candidates.push(word.slice(0, -2));
+
+                for (const [sectionId, keywords] of Object.entries(KEYWORD_MAP)) {
+                    if (candidates.some(c => keywords.includes(c))) {
+                        return { section: sectionId, source: 'auto' };
+                    }
+                }
+            }
+
+            // 4. Fallback
+            return { section: 'mercearia', source: 'fallback' };
+        }
+
+        /**
+         * Salva aprendizados de categoria localmente e envia em segundo plano para o Supabase
+         */
+        async function learnCategoryPreferences(entries) {
+            const validEntries = [];
+            for (const { name, section } of entries) {
+                const normalized = normalizeItemForMatching(name);
+                if (!normalized || !section) continue;
+                userCategoryPrefs[normalized] = section;
+                validEntries.push({ normalized_name: normalized, section });
+            }
+
+            if (validEntries.length === 0) return;
+            saveCategoryPrefsLocal();
+
+            if (!supabaseClient || !currentUser || !navigator.onLine) return;
+
+            try {
+                const rows = validEntries.map(e => ({
+                    user_id: currentUser.id,
+                    normalized_name: e.normalized_name,
+                    section: e.section,
+                    updated_at: new Date().toISOString()
+                }));
+                await supabaseClient
+                    .from('user_category_preferences')
+                    .upsert(rows, { onConflict: 'user_id,normalized_name' });
+            } catch (error) {
+                // Caso a tabela ainda não tenha sido criada no Supabase, segue funcionando localmente sem erro
+                console.warn('Sincronização de aprendizado pessoal indisponível:', error);
+            }
+        }
+
+        async function pullCategoryPreferencesFromCloud() {
+            if (!supabaseClient || !currentUser || !navigator.onLine) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('user_category_preferences')
+                    .select('normalized_name, section')
+                    .eq('user_id', currentUser.id);
+
+                if (error) return;
+                if (Array.isArray(data) && data.length > 0) {
+                    data.forEach(row => {
+                        if (row.normalized_name && row.section) {
+                            userCategoryPrefs[row.normalized_name] = row.section;
+                        }
+                    });
+                    saveCategoryPrefsLocal();
+                }
+            } catch (_) {
+                // Fallback silencioso para preferências locais
+            }
+        }
+
+        /**
+         * Separa uma lista colada ou de arquivo .txt em itens individuais limpos
+         */
+        function parseRawShoppingList(rawText) {
+            if (!rawText) return [];
+            // Protege vírgulas decimais (ex: R$ 22,50 ou 1,5kg) antes de separar por vírgula
+            const protectedText = String(rawText).replace(/(\d),(\d)/g, '$1__DEC__$2');
+            const rawParts = protectedText.split(/\r?\n|[,;]+/);
+
+            const categoryHeaders = new Set([
+                'higiene e limpeza',
+                'limpeza',
+                'mercearia',
+                'padaria',
+                'hortifruti',
+                'frios',
+                'frios laticinios e congelados',
+                'laticinios e congelados',
+                'lista de compras'
+            ]);
+
+            const result = [];
+            for (const part of rawParts) {
+                let cleaned = part
+                    .replace(/__DEC__/g, ',')
+                    .replace(/^\s*(?:[-*•▪–—]+|\[\s*[xX]?\s*\]|\d+[\.\)])\s*/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                if (!cleaned) continue;
+
+                // Ignora linhas que são apenas cabeçalhos de categoria (ex: "1. Hortifrúti:")
+                const headerCheck = cleaned
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[:\-_]+$/g, '')
+                    .replace(/[^a-z\s]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                if (categoryHeaders.has(headerCheck)) continue;
+
+                result.push(cleaned);
+            }
+            return result;
         }
 
         // =========================================================================
@@ -924,6 +1413,7 @@
                 if (currentUser) {
                     showScreen('app');
                     await pullOrSeedFromCloud();
+                    pullCategoryPreferencesFromCloud();
                     subscribeRealtime();
                 } else {
                     showScreen('auth');
@@ -939,6 +1429,7 @@
                         if (changedUser) {
                             localStorage.removeItem(DIRTY_SYNC_KEY);
                             await pullOrSeedFromCloud();
+                            pullCategoryPreferencesFromCloud();
                             subscribeRealtime();
                         }
                     } else {
@@ -985,8 +1476,22 @@
             });
         });
 
-        // Eventos do Modal: Adicionar Item Extra
+        // Eventos do Modal: Adicionar Item (com categorização automática ao digitar)
+        function updateAddAutoHint(source) {
+            if (source === 'learned') {
+                addAutoHint.textContent = 'Aprendido';
+                addAutoHint.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+            } else if (source === 'auto') {
+                addAutoHint.textContent = 'Sugerida';
+                addAutoHint.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            } else {
+                addAutoHint.classList.add('hidden');
+            }
+        }
+
         function openAddModal() {
+            addModalManualCategory = false;
+            addAutoHint.classList.add('hidden');
             modalAdd.classList.remove('hidden');
             setTimeout(() => inputItemName.focus(), 50);
         }
@@ -994,7 +1499,26 @@
         function closeAddModal() {
             modalAdd.classList.add('hidden');
             formAddItem.reset();
+            addModalManualCategory = false;
+            addAutoHint.classList.add('hidden');
         }
+
+        inputItemName.addEventListener('input', () => {
+            if (addModalManualCategory) return;
+            const raw = inputItemName.value.trim();
+            if (!raw) {
+                addAutoHint.classList.add('hidden');
+                return;
+            }
+            const prediction = categorizeItem(raw);
+            selectItemSection.value = prediction.section;
+            updateAddAutoHint(prediction.source);
+        });
+
+        selectItemSection.addEventListener('change', () => {
+            addModalManualCategory = true;
+            addAutoHint.classList.add('hidden');
+        });
 
         document.getElementById('btn-add-open').addEventListener('click', openAddModal);
         document.getElementById('btn-add-close').addEventListener('click', closeAddModal);
@@ -1009,6 +1533,11 @@
             const section = selectItemSection.value;
             if (!name) return;
 
+            const prediction = categorizeItem(name);
+            if (addModalManualCategory || prediction.source === 'fallback') {
+                learnCategoryPreferences([{ name, section }]);
+            }
+
             items.push({
                 id: 'extra-' + Date.now(),
                 name,
@@ -1019,6 +1548,188 @@
 
             saveItems();
             closeAddModal();
+            if (currentFilter === 'checked') {
+                currentFilter = 'all';
+            }
+            render();
+        });
+
+        // =========================================================================
+        // EVENTOS DO MODAL: IMPORTAR LISTA (TEXTO OU .TXT) + PRÉVIA EDITÁVEL
+        // =========================================================================
+
+        function showImportStep(step) {
+            if (step === 'preview') {
+                importStepInput.classList.add('hidden');
+                importStepPreview.classList.remove('hidden');
+                importStepPreview.classList.add('flex');
+            } else {
+                importStepPreview.classList.add('hidden');
+                importStepPreview.classList.remove('flex');
+                importStepInput.classList.remove('hidden');
+            }
+        }
+
+        function openImportModal() {
+            importInputError.classList.add('hidden');
+            importFileStatus.textContent = '';
+            showImportStep('input');
+            modalImport.classList.remove('hidden');
+            setTimeout(() => textareaImport.focus(), 50);
+        }
+
+        function closeImportModal() {
+            modalImport.classList.add('hidden');
+            textareaImport.value = '';
+            inputImportFile.value = '';
+            importFileStatus.textContent = '';
+            importInputError.classList.add('hidden');
+            importPreviewItems = [];
+            showImportStep('input');
+        }
+
+        function renderImportPreview() {
+            importPreviewList.innerHTML = '';
+            const count = importPreviewItems.length;
+            importPreviewSummary.textContent = `${count} ${count === 1 ? 'item identificado' : 'itens identificados'} — ajuste se precisar:`;
+            btnImportConfirm.textContent = `Adicionar ${count} ${count === 1 ? 'item' : 'itens'}`;
+            btnImportConfirm.disabled = count === 0;
+            btnImportConfirm.classList.toggle('opacity-50', count === 0);
+
+            if (count === 0) {
+                importPreviewList.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum item restante na prévia.</p>';
+                return;
+            }
+
+            const optionsHtml = SECTIONS.map(s => `<option value="${s.id}">${s.number}. ${s.title}</option>`).join('');
+
+            importPreviewItems.forEach((entry, index) => {
+                const row = document.createElement('div');
+                row.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2';
+
+                let badgeHtml = '';
+                if (entry.manuallyAdjusted) {
+                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 shrink-0">Ajustado</span>';
+                } else if (entry.source === 'learned') {
+                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Aprendido</span>';
+                } else if (entry.source === 'auto') {
+                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600 shrink-0">Auto</span>';
+                } else {
+                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">Conferir</span>';
+                }
+
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(entry.name)}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${badgeHtml}
+                            <button type="button" class="btn-preview-remove p-1 text-slate-400 hover:text-red-500 rounded-lg" title="Remover da importação" aria-label="Remover da importação">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <select class="select-preview-category w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        ${optionsHtml}
+                    </select>
+                `;
+
+                const selectEl = row.querySelector('.select-preview-category');
+                selectEl.value = entry.section;
+                selectEl.addEventListener('change', (e) => {
+                    importPreviewItems[index].section = e.target.value;
+                    importPreviewItems[index].manuallyAdjusted = true;
+                    renderImportPreview();
+                });
+
+                row.querySelector('.btn-preview-remove').addEventListener('click', () => {
+                    importPreviewItems.splice(index, 1);
+                    renderImportPreview();
+                });
+
+                importPreviewList.appendChild(row);
+            });
+        }
+
+        function analyzeImportText() {
+            const parsedNames = parseRawShoppingList(textareaImport.value);
+            if (parsedNames.length === 0) {
+                importInputError.textContent = 'Cole pelo menos um item ou carregue um arquivo .txt com itens.';
+                importInputError.classList.remove('hidden');
+                return;
+            }
+            importInputError.classList.add('hidden');
+            importPreviewItems = parsedNames.map(name => {
+                const prediction = categorizeItem(name);
+                return {
+                    name,
+                    section: prediction.section,
+                    source: prediction.source,
+                    manuallyAdjusted: false
+                };
+            });
+            renderImportPreview();
+            showImportStep('preview');
+        }
+
+        document.getElementById('btn-import-open').addEventListener('click', openImportModal);
+        document.getElementById('btn-import-close').addEventListener('click', closeImportModal);
+        document.getElementById('btn-import-cancel').addEventListener('click', closeImportModal);
+        modalImport.addEventListener('click', (e) => {
+            if (e.target === modalImport) closeImportModal();
+        });
+
+        document.getElementById('btn-import-file').addEventListener('click', () => {
+            inputImportFile.click();
+        });
+
+        inputImportFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                textareaImport.value = String(reader.result || '');
+                importFileStatus.textContent = file.name;
+                importInputError.classList.add('hidden');
+                analyzeImportText();
+            };
+            reader.onerror = () => {
+                importInputError.textContent = 'Não foi possível ler o arquivo selecionado.';
+                importInputError.classList.remove('hidden');
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        document.getElementById('btn-import-analyze').addEventListener('click', analyzeImportText);
+        document.getElementById('btn-import-back').addEventListener('click', () => showImportStep('input'));
+        document.getElementById('btn-import-back-2').addEventListener('click', () => showImportStep('input'));
+
+        btnImportConfirm.addEventListener('click', () => {
+            if (importPreviewItems.length === 0) return;
+
+            const now = Date.now();
+            const toLearn = [];
+
+            importPreviewItems.forEach((entry, idx) => {
+                items.push({
+                    id: `extra-${now}-${idx}`,
+                    name: entry.name,
+                    section: entry.section,
+                    checked: false,
+                    isExtra: true
+                });
+                if (entry.manuallyAdjusted || entry.source === 'fallback') {
+                    toLearn.push({ name: entry.name, section: entry.section });
+                }
+            });
+
+            if (toLearn.length > 0) {
+                learnCategoryPreferences(toLearn);
+            }
+
+            saveItems();
+            closeImportModal();
             if (currentFilter === 'checked') {
                 currentFilter = 'all';
             }

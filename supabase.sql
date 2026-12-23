@@ -59,3 +59,45 @@ begin
 exception
     when duplicate_object then null;
 end $$;
+
+-- 4. Tabela de aprendizado pessoal de categorias (salva a categoria preferida por item)
+create table if not exists public.user_category_preferences (
+    user_id uuid not null references auth.users(id) on delete cascade,
+    normalized_name text not null,
+    section text not null,
+    updated_at timestamptz not null default now(),
+    primary key (user_id, normalized_name)
+);
+
+alter table public.user_category_preferences enable row level security;
+grant select, insert, update, delete on table public.user_category_preferences to authenticated;
+
+drop policy if exists "Usuario ve suas proprias preferencias" on public.user_category_preferences;
+create policy "Usuario ve suas proprias preferencias"
+    on public.user_category_preferences
+    for select
+    to authenticated
+    using (auth.uid() = user_id);
+
+drop policy if exists "Usuario insere suas proprias preferencias" on public.user_category_preferences;
+create policy "Usuario insere suas proprias preferencias"
+    on public.user_category_preferences
+    for insert
+    to authenticated
+    with check (auth.uid() = user_id);
+
+drop policy if exists "Usuario atualiza suas proprias preferencias" on public.user_category_preferences;
+create policy "Usuario atualiza suas proprias preferencias"
+    on public.user_category_preferences
+    for update
+    to authenticated
+    using (auth.uid() = user_id)
+    with check (auth.uid() = user_id);
+
+drop policy if exists "Usuario remove suas proprias preferencias" on public.user_category_preferences;
+create policy "Usuario remove suas proprias preferencias"
+    on public.user_category_preferences
+    for delete
+    to authenticated
+    using (auth.uid() = user_id);
+
