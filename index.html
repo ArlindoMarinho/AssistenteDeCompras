@@ -1231,7 +1231,13 @@
             }
 
             showCloudFeedback('Criando sua conta...');
-            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo: window.location.href.split('#')[0]
+                }
+            });
             if (error) {
                 showCloudFeedback('Erro ao criar conta: ' + error.message, true);
                 return;
