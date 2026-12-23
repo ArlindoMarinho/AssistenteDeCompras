@@ -11,10 +11,16 @@ create table if not exists public.shopping_items (
     section text not null,
     checked boolean not null default false,
     is_extra boolean not null default false,
+    quantity numeric not null default 1,
+    price numeric not null default 0,
     position integer not null default 0,
     updated_at timestamptz not null default now(),
     primary key (user_id, item_key)
 );
+
+-- Garante que tabelas já existentes recebam as colunas de quantidade e valor
+alter table public.shopping_items add column if not exists quantity numeric not null default 1;
+alter table public.shopping_items add column if not exists price numeric not null default 0;
 
 create index if not exists shopping_items_user_position_idx
     on public.shopping_items (user_id, position);

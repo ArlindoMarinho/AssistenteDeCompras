@@ -154,26 +154,77 @@
                         <span>Instalar</span>
                     </button>
 
-                    <button
-                        id="btn-reset-open"
-                        type="button"
-                        class="text-xs font-medium text-slate-500 hover:text-red-600 active:text-red-700 px-2 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                        title="Começar uma nova lista vazia"
-                    >
-                        Nova lista
-                    </button>
+                    <!-- Menu de Configurações (3 traços) -->
+                    <div class="relative" id="settings-menu-wrapper">
+                        <button
+                            id="btn-settings-menu"
+                            type="button"
+                            class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200/70 rounded-xl transition-colors"
+                            title="Configurações"
+                            aria-label="Abrir configurações"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+                            </svg>
+                        </button>
 
-                    <button
-                        id="btn-logout"
-                        type="button"
-                        class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                        title="Sair da conta"
-                        aria-label="Sair da conta"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                        </svg>
-                    </button>
+                        <!-- Dropdown de Configurações -->
+                        <div
+                            id="settings-dropdown"
+                            class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50"
+                            role="menu"
+                        >
+                            <div class="px-3.5 pt-1 pb-1.5">
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">Tipo de lista</p>
+                                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                                    <button
+                                        id="btn-mode-simple"
+                                        type="button"
+                                        data-mode="simple"
+                                        class="mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all"
+                                    >
+                                        Simples
+                                    </button>
+                                    <button
+                                        id="btn-mode-complete"
+                                        type="button"
+                                        data-mode="complete"
+                                        class="mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all"
+                                    >
+                                        Completa
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-t border-slate-100 my-1.5"></div>
+
+                            <button
+                                id="btn-reset-open"
+                                type="button"
+                                role="menuitem"
+                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors text-left"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                </svg>
+                                <span>Nova lista</span>
+                            </button>
+
+                            <button
+                                id="btn-logout"
+                                type="button"
+                                role="menuitem"
+                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 active:bg-red-100/70 transition-colors text-left"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                <span>Sair da conta</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -251,29 +302,37 @@
         </div>
     </main>
 
-    <!-- Barra Inferior Fixa para Adicionar ou Importar Lista -->
-    <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-3 safe-bottom">
-        <div class="max-w-lg mx-auto flex gap-2.5">
-            <button
-                id="btn-import-open"
-                type="button"
-                class="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-sm py-3.5 px-3 rounded-xl transition-all"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
-                </svg>
-                <span>Importar lista</span>
-            </button>
-            <button
-                id="btn-add-open"
-                type="button"
-                class="flex-1 flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-3 rounded-xl shadow-sm transition-all"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span>Adicionar item</span>
-            </button>
+    <!-- Barra Inferior Fixa: Subtotal (Lista Completa) + Ações -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2.5 safe-bottom">
+        <div class="max-w-lg mx-auto space-y-2.5">
+            <!-- Subtotal (visível apenas na Lista Completa) -->
+            <div id="subtotal-bar" class="hidden flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100/90 border border-slate-200/80">
+                <span class="text-xs font-semibold text-slate-600">Subtotal da lista</span>
+                <span id="subtotal-value" class="text-base font-bold text-slate-900 tabular-nums">R$ 0,00</span>
+            </div>
+
+            <div class="flex gap-2.5">
+                <button
+                    id="btn-import-open"
+                    type="button"
+                    class="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-sm py-3.5 px-3 rounded-xl transition-all"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+                    </svg>
+                    <span>Importar lista</span>
+                </button>
+                <button
+                    id="btn-add-open"
+                    type="button"
+                    class="flex-1 flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-3 rounded-xl shadow-sm transition-all"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Adicionar item</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -561,13 +620,16 @@
         const DIRTY_SYNC_KEY = 'assai_benfica_pending_sync_v1';
         const LOCAL_SB_CONFIG_KEY = 'assai_benfica_sb_config_v1';
         const CATEGORY_PREFS_KEY = 'assistente_compras_category_prefs_v1';
+        const LIST_MODE_KEY = 'assistente_compras_list_mode_v1';
 
         // Estado da aplicação
         let items = loadItems();
         let userCategoryPrefs = loadCategoryPrefs();
+        let listMode = loadListMode(); // 'simple' | 'complete'
         let currentFilter = 'all'; // 'all' | 'pending' | 'checked'
         let addModalManualCategory = false;
         let importPreviewItems = [];
+        let itemEditSaveTimer = null;
 
         // Estado do Supabase
         let supabaseClient = null;
@@ -585,6 +647,14 @@
         const emptyState = document.getElementById('empty-state');
         const emptyStateText = document.getElementById('empty-state-text');
         const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // Menu de Configurações e Subtotal
+        const settingsMenuWrapper = document.getElementById('settings-menu-wrapper');
+        const btnSettingsMenu = document.getElementById('btn-settings-menu');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const subtotalBar = document.getElementById('subtotal-bar');
+        const subtotalValue = document.getElementById('subtotal-value');
 
         // Modais
         const modalAdd = document.getElementById('modal-add');
@@ -617,6 +687,49 @@
         const btnLogout = document.getElementById('btn-logout');
         const btnInstallPwa = document.getElementById('btn-install-pwa');
 
+        function loadListMode() {
+            try {
+                const saved = localStorage.getItem(LIST_MODE_KEY);
+                if (saved === 'complete' || saved === 'simple') return saved;
+            } catch (_) {}
+            return 'simple';
+        }
+
+        function saveListMode(mode) {
+            listMode = mode === 'complete' ? 'complete' : 'simple';
+            try {
+                localStorage.setItem(LIST_MODE_KEY, listMode);
+            } catch (_) {}
+        }
+
+        function normalizeQuantity(val) {
+            const num = Number(String(val ?? '').replace(',', '.'));
+            if (!Number.isFinite(num) || num < 0) return 1;
+            return num;
+        }
+
+        function normalizePrice(val) {
+            const cleaned = String(val ?? '')
+                .replace(/[^\d.,]/g, '')
+                .replace(',', '.');
+            const num = Number(cleaned);
+            if (!Number.isFinite(num) || num < 0) return 0;
+            return num;
+        }
+
+        function formatBRL(amount) {
+            return (Number(amount) || 0).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function formatPriceInputValue(price) {
+            const num = Number(price) || 0;
+            if (num <= 0) return '';
+            return num.toFixed(2).replace('.', ',');
+        }
+
         /**
          * Carrega os itens do localStorage com fallback seguro
          */
@@ -626,13 +739,17 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed)) {
-                        return parsed;
+                        return parsed.map(item => ({
+                            ...item,
+                            quantity: item.quantity !== undefined ? normalizeQuantity(item.quantity) : 1,
+                            price: item.price !== undefined ? normalizePrice(item.price) : 0
+                        }));
                     }
                 }
             } catch (error) {
                 console.error('Erro ao ler localStorage:', error);
             }
-            return INITIAL_ITEMS.map(item => ({ ...item }));
+            return INITIAL_ITEMS.map(item => ({ ...item, quantity: 1, price: 0 }));
         }
 
         /**
@@ -723,14 +840,58 @@
         }
 
         /**
+         * Atualiza o subtotal geral somando (quantidade × valor) de todos os itens
+         */
+        function updateSubtotal() {
+            const total = items.reduce((sum, item) => {
+                const qty = item.quantity !== undefined ? normalizeQuantity(item.quantity) : 1;
+                const price = item.price !== undefined ? normalizePrice(item.price) : 0;
+                return sum + qty * price;
+            }, 0);
+            subtotalValue.textContent = formatBRL(total);
+        }
+
+        /**
+         * Atualiza os controles de modo de lista (Simples vs Completa) e o rodapé
+         */
+        function updateListModeUI() {
+            const isComplete = listMode === 'complete';
+            subtotalBar.classList.toggle('hidden', !isComplete);
+            appScreen.classList.toggle('pb-44', isComplete);
+            appScreen.classList.toggle('pb-32', !isComplete);
+
+            modeButtons.forEach(btn => {
+                const isActive = btn.dataset.mode === listMode;
+                if (isActive) {
+                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-xs';
+                } else {
+                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+                }
+            });
+        }
+
+        function scheduleItemEditSave() {
+            saveItemsLocal(true);
+            clearTimeout(itemEditSaveTimer);
+            itemEditSaveTimer = setTimeout(() => {
+                if (currentUser && supabaseClient) {
+                    pushSnapshotToCloud();
+                }
+            }, 450);
+        }
+
+        /**
          * Renderiza todas as seções e itens de acordo com o filtro atual
          */
         function render() {
             updateProgress();
             updateFilterButtons();
+            updateListModeUI();
+            updateSubtotal();
 
             sectionsContainer.innerHTML = '';
             let visibleItemsCount = 0;
+            const isComplete = listMode === 'complete';
 
             SECTIONS.forEach(section => {
                 const sectionItems = items.filter(i => i.section === section.id);
@@ -780,7 +941,7 @@
 
                 filteredItems.forEach(item => {
                     const li = document.createElement('li');
-                    li.className = `flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer select-none transition-colors active:bg-slate-100 ${item.checked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}`;
+                    li.className = `flex items-center justify-between gap-2 ${isComplete ? 'px-3 py-3' : 'px-4 py-3.5'} cursor-pointer select-none transition-colors active:bg-slate-100 ${item.checked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}`;
                     li.setAttribute('role', 'checkbox');
                     li.setAttribute('aria-checked', item.checked ? 'true' : 'false');
                     li.addEventListener('click', () => toggleItem(item.id));
@@ -793,20 +954,51 @@
                         ? 'line-through text-slate-400'
                         : 'text-slate-800 font-medium';
 
+                    const qtyValue = item.quantity !== undefined ? item.quantity : 1;
+                    const priceText = formatPriceInputValue(item.price);
+
+                    const completeInputsHtml = isComplete ? `
+                        <div class="item-complete-controls flex items-center gap-1.5 shrink-0">
+                            <input
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="any"
+                                value="${qtyValue}"
+                                aria-label="Quantidade"
+                                title="Quantidade"
+                                class="input-item-qty w-12 px-1.5 py-1.5 text-xs font-semibold text-center text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white tabular-nums"
+                            >
+                            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-white">
+                                <span class="text-[11px] font-medium text-slate-400 mr-0.5 select-none">R$</span>
+                                <input
+                                    type="text"
+                                    inputmode="decimal"
+                                    value="${priceText}"
+                                    placeholder="0,00"
+                                    aria-label="Valor unitário"
+                                    title="Valor unitário"
+                                    class="input-item-price w-14 text-xs font-semibold text-right text-slate-800 bg-transparent focus:outline-none tabular-nums"
+                                >
+                            </div>
+                        </div>
+                    ` : '';
+
                     li.innerHTML = `
-                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                             <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${checkboxClasses}">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
                             </div>
-                            <span class="text-sm sm:text-base transition-all duration-200 leading-snug break-words ${textClasses}">
+                            <span class="text-sm sm:text-base transition-all duration-200 leading-snug break-words min-w-0 ${textClasses}">
                                 ${escapeHtml(item.name)}
                             </span>
                         </div>
+                        ${completeInputsHtml}
                         <button
                             type="button"
-                            class="btn-delete-item p-2 -mr-2 text-slate-400 hover:text-red-500 active:text-red-600 rounded-lg transition-colors shrink-0"
+                            class="btn-delete-item p-1.5 -mr-1 text-slate-400 hover:text-red-500 active:text-red-600 rounded-lg transition-colors shrink-0"
                             title="Remover item"
                             aria-label="Remover item"
                         >
@@ -815,6 +1007,37 @@
                             </svg>
                         </button>
                     `;
+
+                    if (isComplete) {
+                        const controlsBox = li.querySelector('.item-complete-controls');
+                        controlsBox.addEventListener('click', (e) => e.stopPropagation());
+
+                        const qtyInput = li.querySelector('.input-item-qty');
+                        qtyInput.addEventListener('input', (e) => {
+                            const raw = e.target.value;
+                            item.quantity = raw === '' ? 0 : normalizeQuantity(raw);
+                            updateSubtotal();
+                            scheduleItemEditSave();
+                        });
+                        qtyInput.addEventListener('blur', (e) => {
+                            if (e.target.value === '') {
+                                item.quantity = 1;
+                                e.target.value = '1';
+                                updateSubtotal();
+                                scheduleItemEditSave();
+                            }
+                        });
+
+                        const priceInput = li.querySelector('.input-item-price');
+                        priceInput.addEventListener('input', (e) => {
+                            item.price = normalizePrice(e.target.value);
+                            updateSubtotal();
+                            scheduleItemEditSave();
+                        });
+                        priceInput.addEventListener('blur', (e) => {
+                            e.target.value = formatPriceInputValue(item.price);
+                        });
+                    }
 
                     const deleteBtn = li.querySelector('.btn-delete-item');
                     deleteBtn.addEventListener('click', (e) => removeItem(e, item.id));
@@ -1284,7 +1507,7 @@
             try {
                 ignoreRealtimeUntil = Date.now() + 2500;
 
-                const rows = items.map((item, index) => ({
+                const baseRows = items.map((item, index) => ({
                     user_id: currentUser.id,
                     item_key: item.id,
                     name: item.name,
@@ -1295,11 +1518,29 @@
                     updated_at: new Date().toISOString()
                 }));
 
-                if (rows.length > 0) {
+                const fullRows = baseRows.map((row, index) => ({
+                    ...row,
+                    quantity: items[index].quantity !== undefined ? normalizeQuantity(items[index].quantity) : 1,
+                    price: items[index].price !== undefined ? normalizePrice(items[index].price) : 0
+                }));
+
+                if (fullRows.length > 0) {
                     const { error: upsertError } = await supabaseClient
                         .from('shopping_items')
-                        .upsert(rows, { onConflict: 'user_id,item_key' });
-                    if (upsertError) throw upsertError;
+                        .upsert(fullRows, { onConflict: 'user_id,item_key' });
+
+                    if (upsertError) {
+                        const msg = String(upsertError.message || '').toLowerCase();
+                        if (upsertError.code === 'PGRST204' || msg.includes('quantity') || msg.includes('price')) {
+                            // Fallback caso as colunas quantity/price ainda não tenham sido criadas no Supabase
+                            const { error: fallbackError } = await supabaseClient
+                                .from('shopping_items')
+                                .upsert(baseRows, { onConflict: 'user_id,item_key' });
+                            if (fallbackError) throw fallbackError;
+                        } else {
+                            throw upsertError;
+                        }
+                    }
                 }
 
                 // Remove do banco itens que foram excluídos localmente
@@ -1347,21 +1588,48 @@
 
             setCloudIndicator('syncing', 'Carregando lista da nuvem...');
             try {
-                const { data, error } = await supabaseClient
+                const localById = new Map(items.map(i => [i.id, i]));
+                let data = null;
+
+                const fullRes = await supabaseClient
                     .from('shopping_items')
-                    .select('item_key, name, section, checked, is_extra, position')
+                    .select('item_key, name, section, checked, is_extra, quantity, price, position')
                     .eq('user_id', currentUser.id)
                     .order('position', { ascending: true });
 
-                if (error) throw error;
+                if (fullRes.error) {
+                    const msg = String(fullRes.error.message || '').toLowerCase();
+                    if (fullRes.error.code === '42703' || msg.includes('quantity') || msg.includes('price')) {
+                        const baseRes = await supabaseClient
+                            .from('shopping_items')
+                            .select('item_key, name, section, checked, is_extra, position')
+                            .eq('user_id', currentUser.id)
+                            .order('position', { ascending: true });
+                        if (baseRes.error) throw baseRes.error;
+                        data = baseRes.data;
+                    } else {
+                        throw fullRes.error;
+                    }
+                } else {
+                    data = fullRes.data;
+                }
 
-                items = (data || []).map(row => ({
-                    id: row.item_key,
-                    name: row.name,
-                    section: row.section,
-                    checked: Boolean(row.checked),
-                    isExtra: Boolean(row.is_extra)
-                }));
+                items = (data || []).map(row => {
+                    const prev = localById.get(row.item_key);
+                    return {
+                        id: row.item_key,
+                        name: row.name,
+                        section: row.section,
+                        checked: Boolean(row.checked),
+                        isExtra: Boolean(row.is_extra),
+                        quantity: row.quantity !== undefined && row.quantity !== null
+                            ? normalizeQuantity(row.quantity)
+                            : (prev ? prev.quantity : 1),
+                        price: row.price !== undefined && row.price !== null
+                            ? normalizePrice(row.price)
+                            : (prev ? prev.price : 0)
+                    };
+                });
                 saveItemsLocal(false);
                 render();
                 setCloudIndicator('synced', 'Sincronizado com o Supabase');
@@ -1543,7 +1811,9 @@
                 name,
                 section,
                 checked: false,
-                isExtra: true
+                isExtra: true,
+                quantity: 1,
+                price: 0
             });
 
             saveItems();
@@ -1552,6 +1822,43 @@
                 currentFilter = 'all';
             }
             render();
+        });
+
+        // =========================================================================
+        // EVENTOS DO MENU DE CONFIGURAÇÕES (☰) E TIPO DE LISTA
+        // =========================================================================
+
+        function openSettingsMenu() {
+            settingsDropdown.classList.remove('hidden');
+            btnSettingsMenu.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeSettingsMenu() {
+            settingsDropdown.classList.add('hidden');
+            btnSettingsMenu.setAttribute('aria-expanded', 'false');
+        }
+
+        btnSettingsMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (settingsDropdown.classList.contains('hidden')) {
+                openSettingsMenu();
+            } else {
+                closeSettingsMenu();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!settingsMenuWrapper.contains(e.target)) {
+                closeSettingsMenu();
+            }
+        });
+
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                saveListMode(btn.dataset.mode);
+                closeSettingsMenu();
+                render();
+            });
         });
 
         // =========================================================================
@@ -1717,7 +2024,9 @@
                     name: entry.name,
                     section: entry.section,
                     checked: false,
-                    isExtra: true
+                    isExtra: true,
+                    quantity: 1,
+                    price: 0
                 });
                 if (entry.manuallyAdjusted || entry.source === 'fallback') {
                     toLearn.push({ name: entry.name, section: entry.section });
@@ -1736,8 +2045,9 @@
             render();
         });
 
-        // Eventos do Modal: Desmarcar Tudo
+        // Eventos do Modal: Nova Lista
         function openResetModal() {
+            closeSettingsMenu();
             modalReset.classList.remove('hidden');
         }
 
@@ -1851,6 +2161,7 @@
         });
 
         btnLogout.addEventListener('click', async () => {
+            closeSettingsMenu();
             if (!supabaseClient) return;
             await supabaseClient.auth.signOut();
             showAuthFeedback('');
