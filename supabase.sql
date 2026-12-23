@@ -21,6 +21,7 @@ create index if not exists shopping_items_user_position_idx
 
 -- 2. Ativar Row Level Security (RLS) — garante que SÓ VOCÊ veja e edite sua lista
 alter table public.shopping_items enable row level security;
+grant select, insert, update, delete on table public.shopping_items to authenticated;
 
 drop policy if exists "Usuario ve apenas seus proprios itens" on public.shopping_items;
 create policy "Usuario ve apenas seus proprios itens"

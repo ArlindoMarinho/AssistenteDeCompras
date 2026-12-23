@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Lista de Compras — Assaí Benfica</title>
-    <meta name="description" content="Lista de compras pessoal organizada por rota de seções.">
+    <title>AssistenteDeCompras</title>
+    <meta name="description" content="Assistente pessoal de lista de compras organizado por rota de seções.">
 
     <!-- Configurações PWA (Android, Chrome, iOS/Safari) -->
     <link rel="manifest" href="./manifest.webmanifest">
@@ -12,7 +12,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Compras Assaí">
+    <meta name="apple-mobile-web-app-title" content="AssistenteDeCompras">
     <link rel="icon" type="image/png" href="./icons/favicon.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 
@@ -63,7 +63,7 @@
                         </svg>
                     </span>
                     <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
-                        Lista de Compras — Assaí Benfica
+                        AssistenteDeCompras
                     </h1>
                 </div>
 
@@ -812,15 +812,22 @@
         // INTEGRAÇÃO SUPABASE (AUTH PESSOAL + BANCO RLS + OFFLINE-FIRST + REALTIME)
         // =========================================================================
 
+        function normalizeSupabaseUrl(rawUrl) {
+            return String(rawUrl || '')
+                .trim()
+                .replace(/\/rest\/v1\/?$/i, '')
+                .replace(/\/+$/, '');
+        }
+
         function getSupabaseCredentials() {
             const fromFile = window.SUPABASE_CONFIG || {};
             if (fromFile.url && fromFile.anonKey) {
-                return { url: fromFile.url.trim(), anonKey: fromFile.anonKey.trim(), source: 'file' };
+                return { url: normalizeSupabaseUrl(fromFile.url), anonKey: fromFile.anonKey.trim(), source: 'file' };
             }
             try {
                 const saved = JSON.parse(localStorage.getItem(LOCAL_SB_CONFIG_KEY) || 'null');
                 if (saved && saved.url && saved.anonKey) {
-                    return { url: saved.url.trim(), anonKey: saved.anonKey.trim(), source: 'local' };
+                    return { url: normalizeSupabaseUrl(saved.url), anonKey: saved.anonKey.trim(), source: 'local' };
                 }
             } catch (_) {}
             return null;

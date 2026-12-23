@@ -1,4 +1,4 @@
-# Lista de Compras — Assaí Benfica (PWA + Supabase)
+# AssistenteDeCompras (PWA + Supabase)
 
 Aplicativo pessoal de lista de compras estruturado por rota de seções, instalável no celular (**PWA**) e sincronizado na nuvem via **Supabase** com **Row Level Security (RLS)** e suporte **offline-first** (funciona mesmo sem sinal dentro do supermercado).
 
