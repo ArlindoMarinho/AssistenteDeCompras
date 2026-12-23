@@ -99,9 +99,9 @@
                         id="btn-reset-open"
                         type="button"
                         class="text-xs font-medium text-slate-500 hover:text-red-600 active:text-red-700 px-2 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                        title="Desmarcar todos os itens"
+                        title="Começar uma nova lista vazia"
                     >
-                        Desmarcar tudo
+                        Nova lista
                     </button>
                 </div>
             </div>
@@ -109,7 +109,7 @@
             <!-- Barra de Progresso -->
             <div class="mb-3">
                 <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
-                    <span id="progress-text">0 de 31 itens</span>
+                    <span id="progress-text">0 de 0 itens</span>
                     <span id="progress-percent" class="font-bold text-slate-800">0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -180,7 +180,7 @@
         </div>
     </main>
 
-    <!-- Barra Inferior Fixa para Adicionar Item Extra -->
+    <!-- Barra Inferior Fixa para Adicionar Item -->
     <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-3 safe-bottom">
         <div class="max-w-lg mx-auto">
             <button
@@ -191,16 +191,16 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                Adicionar item extra
+                Adicionar item
             </button>
         </div>
     </div>
 
-    <!-- Modal: Adicionar Item Extra -->
+    <!-- Modal: Adicionar Item -->
     <div id="modal-add" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-bold text-slate-900">Adicionar item extra</h3>
+                <h3 class="text-base font-bold text-slate-900">Adicionar item</h3>
                 <button id="btn-add-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -253,27 +253,36 @@
         </div>
     </div>
 
-    <!-- Modal: Confirmar Desmarcar Tudo -->
+    <!-- Modal: Começar Nova Lista -->
     <div id="modal-reset" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl">
-            <h3 class="text-base font-bold text-slate-900 mb-1.5">Desmarcar todos os itens?</h3>
+            <h3 class="text-base font-bold text-slate-900 mb-1.5">Começar uma nova lista?</h3>
             <p class="text-sm text-slate-600 mb-5">
-                Isso vai reiniciar o progresso da sua lista atual. Os itens extras adicionados serão mantidos.
+                Isso vai limpar todos os itens da lista atual para começar do zero.
             </p>
-            <div class="flex gap-2.5">
+            <div class="flex flex-col gap-2">
+                <div class="flex gap-2.5">
+                    <button
+                        type="button"
+                        id="btn-reset-cancel"
+                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-reset-confirm"
+                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+                    >
+                        Limpar lista
+                    </button>
+                </div>
                 <button
                     type="button"
-                    id="btn-reset-cancel"
-                    class="flex-1 py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                    id="btn-uncheck-only"
+                    class="w-full py-2 px-3 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-xl transition-colors"
                 >
-                    Cancelar
-                </button>
-                <button
-                    type="button"
-                    id="btn-reset-confirm"
-                    class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
-                >
-                    Desmarcar tudo
+                    Apenas desmarcar os itens marcados
                 </button>
             </div>
         </div>
@@ -493,52 +502,11 @@
         ];
 
         /**
-         * Lista inicial com os 31 itens exatos
+         * Lista inicial vazia — toda nova lista começa sem itens adicionados
          */
-        const INITIAL_ITEMS = [
-            // 1. Higiene e Limpeza (8)
-            { id: 'item-1', name: 'Sabão em pó', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-2', name: 'Amaciante', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-3', name: 'Sabão em barra', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-4', name: 'Veja multiuso laranja', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-5', name: 'Veja multiuso azul', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-6', name: 'Álcool', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-7', name: 'Sabonete', section: 'limpeza', checked: false, isExtra: false },
-            { id: 'item-8', name: 'Pasta de dente', section: 'limpeza', checked: false, isExtra: false },
+        const INITIAL_ITEMS = [];
 
-            // 2. Mercearia (8)
-            { id: 'item-9', name: '2 arroz branco', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-10', name: '1 feijão carioca', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-11', name: '2 macarrão espaguete', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-12', name: '1 macarrão parafuso', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-13', name: 'Tapioca', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-14', name: 'Milho', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-15', name: 'Geleia de morango (até R$ 22)', section: 'mercearia', checked: false, isExtra: false },
-            { id: 'item-16', name: 'Rosquinha', section: 'mercearia', checked: false, isExtra: false },
-
-            // 3. Padaria (2)
-            { id: 'item-17', name: 'Pão de caixa', section: 'padaria', checked: false, isExtra: false },
-            { id: 'item-18', name: 'Pão de hambúrguer', section: 'padaria', checked: false, isExtra: false },
-
-            // 4. Hortifrúti (8)
-            { id: 'item-19', name: '1 cenoura', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-20', name: 'Cebola', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-21', name: '1 pepino', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-22', name: 'Maçã', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-23', name: 'Manga', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-24', name: 'Banana prata', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-25', name: '2 tomates', section: 'hortifruti', checked: false, isExtra: false },
-            { id: 'item-26', name: 'Alface', section: 'hortifruti', checked: false, isExtra: false },
-
-            // 5. Frios, Laticínios e Congelados (5)
-            { id: 'item-27', name: 'Requeijão', section: 'frios', checked: false, isExtra: false },
-            { id: 'item-28', name: 'Queijo prato', section: 'frios', checked: false, isExtra: false },
-            { id: 'item-29', name: 'Polpa de suco', section: 'frios', checked: false, isExtra: false },
-            { id: 'item-30', name: 'Carne de hambúrguer', section: 'frios', checked: false, isExtra: false },
-            { id: 'item-31', name: 'Batata frita', section: 'frios', checked: false, isExtra: false }
-        ];
-
-        const STORAGE_KEY = 'assai_benfica_lista_v1';
+        const STORAGE_KEY = 'assistente_compras_lista_v2';
         const DIRTY_SYNC_KEY = 'assai_benfica_pending_sync_v1';
         const LOCAL_SB_CONFIG_KEY = 'assai_benfica_sb_config_v1';
 
@@ -796,7 +764,9 @@
             // Exibe mensagem caso o filtro atual não tenha itens
             if (visibleItemsCount === 0) {
                 emptyState.classList.remove('hidden');
-                if (currentFilter === 'pending') {
+                if (items.length === 0) {
+                    emptyStateText.textContent = 'Sua lista está vazia. Toque em "Adicionar item" para começar.';
+                } else if (currentFilter === 'pending') {
                     emptyStateText.textContent = 'Nenhum item faltando! Você já pegou tudo.';
                 } else if (currentFilter === 'checked') {
                     emptyStateText.textContent = 'Você ainda não marcou nenhum item como pego.';
@@ -967,7 +937,7 @@
         }
 
         /**
-         * Busca a lista do Supabase; se estiver vazia no primeiro acesso, envia os 31 itens atuais
+         * Busca a lista do Supabase; se estiver vazia na nuvem, mantém a lista vazia
          */
         async function pullOrSeedFromCloud() {
             if (!supabaseClient || !currentUser) return;
@@ -988,21 +958,16 @@
 
                 if (error) throw error;
 
-                if (!data || data.length === 0) {
-                    // Primeiro login: popula o banco com a lista atual
-                    await pushSnapshotToCloud();
-                } else {
-                    items = data.map(row => ({
-                        id: row.item_key,
-                        name: row.name,
-                        section: row.section,
-                        checked: Boolean(row.checked),
-                        isExtra: Boolean(row.is_extra)
-                    }));
-                    saveItemsLocal(false);
-                    render();
-                    setCloudIndicator('synced', 'Sincronizado com o Supabase');
-                }
+                items = (data || []).map(row => ({
+                    id: row.item_key,
+                    name: row.name,
+                    section: row.section,
+                    checked: Boolean(row.checked),
+                    isExtra: Boolean(row.is_extra)
+                }));
+                saveItemsLocal(false);
+                render();
+                setCloudIndicator('synced', 'Sincronizado com o Supabase');
             } catch (error) {
                 console.error('Erro ao buscar dados do Supabase:', error);
                 setCloudIndicator('offline', 'Modo offline — usando lista salva no celular');
@@ -1164,6 +1129,14 @@
         });
 
         document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+            items = [];
+            currentFilter = 'all';
+            saveItems();
+            closeResetModal();
+            render();
+        });
+
+        document.getElementById('btn-uncheck-only').addEventListener('click', () => {
             items.forEach(item => {
                 item.checked = false;
             });
