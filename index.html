@@ -48,12 +48,85 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 pb-32">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100">
+
+    <!-- Tela de Carregamento Inicial -->
+    <div id="loading-screen" class="min-h-screen flex items-center justify-center p-6">
+        <img src="./icons/icon-192.png?v=2" alt="AssistenteDeCompras" class="w-16 h-16 rounded-2xl shadow-sm animate-pulse">
+    </div>
+
+    <!-- Tela de Login -->
+    <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-5 py-8 safe-top safe-bottom">
+        <div class="w-full max-w-sm bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
+            <div class="text-center mb-6">
+                <img
+                    src="./icons/icon-192.png?v=2"
+                    alt="AssistenteDeCompras"
+                    class="w-16 h-16 rounded-2xl shadow-sm mx-auto mb-3"
+                >
+                <h1 class="text-xl font-bold text-slate-900">Login</h1>
+                <p class="text-xs font-medium text-slate-500 mt-0.5">AssistenteDeCompras</p>
+            </div>
+
+            <!-- Feedback de erro/sucesso -->
+            <div id="auth-feedback" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium leading-relaxed"></div>
+
+            <form id="form-auth" class="space-y-4">
+                <div>
+                    <label for="input-auth-username" class="block text-xs font-semibold text-slate-600 mb-1.5">Usuário</label>
+                    <input
+                        id="input-auth-username"
+                        type="text"
+                        required
+                        autocomplete="username"
+                        autocapitalize="none"
+                        autocorrect="off"
+                        spellcheck="false"
+                        placeholder="Digite seu usuário"
+                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                    >
+                </div>
+
+                <div>
+                    <label for="input-auth-password" class="block text-xs font-semibold text-slate-600 mb-1.5">Senha</label>
+                    <input
+                        id="input-auth-password"
+                        type="password"
+                        required
+                        minlength="6"
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                    >
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button
+                        type="submit"
+                        id="btn-auth-signin"
+                        class="w-full py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 active:scale-[0.99] rounded-xl shadow-sm transition-all"
+                    >
+                        Entrar
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-auth-signup"
+                        class="w-full py-3 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] rounded-xl transition-all"
+                    >
+                        Cadastrar-se
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tela Principal do Aplicativo -->
+    <div id="app-screen" class="hidden pb-32">
 
     <!-- Cabeçalho Fixo (Sticky) -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-lg mx-auto px-4 safe-top pb-3">
-            <!-- Linha Superior: Título, Status Nuvem, Instalar e Botão Desmarcar Tudo -->
+            <!-- Linha Superior: Título, Instalar, Nova lista e Sair -->
             <div class="flex items-center justify-between gap-2 mb-2.5">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white shrink-0">
@@ -81,20 +154,6 @@
                         <span>Instalar</span>
                     </button>
 
-                    <!-- Botão Sincronização / Login Pessoal Supabase -->
-                    <button
-                        id="btn-cloud-open"
-                        type="button"
-                        class="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-lg transition-colors"
-                        title="Sincronização na nuvem e conta pessoal"
-                    >
-                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span id="cloud-status-label" class="hidden sm:inline">Nuvem</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                        </svg>
-                    </button>
-
                     <button
                         id="btn-reset-open"
                         type="button"
@@ -102,6 +161,18 @@
                         title="Começar uma nova lista vazia"
                     >
                         Nova lista
+                    </button>
+
+                    <button
+                        id="btn-logout"
+                        type="button"
+                        class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                        title="Sair da conta"
+                        aria-label="Sair da conta"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
                     </button>
                 </div>
             </div>
@@ -288,141 +359,7 @@
         </div>
     </div>
 
-    <!-- Modal: Sincronização Supabase & Instalação no Celular -->
-    <div id="modal-cloud" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-base font-bold text-slate-900">Nuvem Pessoal (Supabase)</h3>
-                <button id="btn-cloud-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Feedback de erro/sucesso -->
-            <div id="cloud-feedback" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium"></div>
-
-            <!-- Bloco 1: Configurar chaves caso config.js ainda esteja vazio -->
-            <div id="cloud-setup-box" class="hidden space-y-3 mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    Cole a <strong>Project URL</strong> e a <strong>Anon / Publishable Key</strong> do seu projeto Supabase (ou preencha no arquivo <code>config.js</code> do repositório):
-                </p>
-                <div>
-                    <label for="input-sb-url" class="block text-xs font-semibold text-slate-600 mb-1">Project URL</label>
-                    <input
-                        id="input-sb-url"
-                        type="url"
-                        placeholder="https://seuprojeto.supabase.co"
-                        class="w-full px-3 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                    >
-                </div>
-                <div>
-                    <label for="input-sb-key" class="block text-xs font-semibold text-slate-600 mb-1">Anon / Publishable Key</label>
-                    <input
-                        id="input-sb-key"
-                        type="text"
-                        placeholder="eyJhbGci... ou sb_publishable_..."
-                        class="w-full px-3 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                    >
-                </div>
-                <button
-                    id="btn-save-sb-config"
-                    type="button"
-                    class="w-full py-2.5 px-3 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
-                >
-                    Salvar conexão Supabase
-                </button>
-            </div>
-
-            <!-- Bloco 2: Formulário de Login Pessoal (quando desconectado) -->
-            <form id="form-cloud-auth" class="hidden space-y-3.5">
-                <p class="text-xs text-slate-600">
-                    Entre com seu e-mail e senha para sincronizar sua lista entre o celular e o computador com segurança (RLS ativo).
-                </p>
-                <div>
-                    <label for="input-auth-email" class="block text-xs font-semibold text-slate-600 mb-1">Seu e-mail</label>
-                    <input
-                        id="input-auth-email"
-                        type="email"
-                        required
-                        autocomplete="email"
-                        placeholder="voce@exemplo.com"
-                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white"
-                    >
-                </div>
-                <div>
-                    <label for="input-auth-password" class="block text-xs font-semibold text-slate-600 mb-1">Senha (mín. 6 caracteres)</label>
-                    <input
-                        id="input-auth-password"
-                        type="password"
-                        required
-                        minlength="6"
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white"
-                    >
-                </div>
-                <div class="flex gap-2.5 pt-1">
-                    <button
-                        type="submit"
-                        id="btn-auth-signin"
-                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
-                    >
-                        Entrar
-                    </button>
-                    <button
-                        type="button"
-                        id="btn-auth-signup"
-                        class="py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-                    >
-                        Criar conta
-                    </button>
-                </div>
-                <button
-                    type="button"
-                    id="btn-edit-sb-config"
-                    class="hidden w-full text-center text-xs text-slate-400 hover:text-slate-600 pt-1"
-                >
-                    Alterar URL/Key do Supabase
-                </button>
-            </form>
-
-            <!-- Bloco 3: Conta Conectada -->
-            <div id="cloud-account-box" class="hidden space-y-3.5">
-                <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-emerald-900 truncate" id="cloud-user-email"></p>
-                        <p class="text-[11px] text-emerald-700 mt-0.5" id="cloud-sync-detail">Sincronizado na nuvem</p>
-                    </div>
-                    <span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-500 text-white rounded-full shrink-0">Online</span>
-                </div>
-
-                <div class="flex gap-2.5">
-                    <button
-                        type="button"
-                        id="btn-sync-now"
-                        class="flex-1 py-2.5 px-3 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-                    >
-                        Sincronizar agora
-                    </button>
-                    <button
-                        type="button"
-                        id="btn-auth-signout"
-                        class="py-2.5 px-3 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
-                    >
-                        Sair
-                    </button>
-                </div>
-            </div>
-
-            <!-- Dica de instalação no celular (iPhone / Android) -->
-            <div id="ios-install-tip" class="mt-4 pt-3.5 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
-                <strong class="text-slate-700">Instalar no celular:</strong>
-                no Android (Chrome), toque em <em>Instalar aplicativo</em> no menu ⋮. No iPhone (Safari), toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>.
-            </div>
-        </div>
-    </div>
+    </div> <!-- Fim de #app-screen -->
 
     <script>
         /**
@@ -538,17 +475,15 @@
         const selectItemSection = document.getElementById('select-item-section');
         const modalReset = document.getElementById('modal-reset');
 
-        // Elementos de Nuvem / PWA
-        const modalCloud = document.getElementById('modal-cloud');
-        const cloudStatusDot = document.getElementById('cloud-status-dot');
-        const cloudStatusLabel = document.getElementById('cloud-status-label');
-        const cloudFeedback = document.getElementById('cloud-feedback');
-        const cloudSetupBox = document.getElementById('cloud-setup-box');
-        const formCloudAuth = document.getElementById('form-cloud-auth');
-        const cloudAccountBox = document.getElementById('cloud-account-box');
-        const cloudUserEmail = document.getElementById('cloud-user-email');
-        const cloudSyncDetail = document.getElementById('cloud-sync-detail');
-        const btnEditSbConfig = document.getElementById('btn-edit-sb-config');
+        // Telas e Login
+        const loadingScreen = document.getElementById('loading-screen');
+        const authScreen = document.getElementById('auth-screen');
+        const appScreen = document.getElementById('app-screen');
+        const formAuth = document.getElementById('form-auth');
+        const inputAuthUsername = document.getElementById('input-auth-username');
+        const inputAuthPassword = document.getElementById('input-auth-password');
+        const authFeedback = document.getElementById('auth-feedback');
+        const btnLogout = document.getElementById('btn-logout');
         const btnInstallPwa = document.getElementById('btn-install-pwa');
 
         /**
@@ -803,71 +738,44 @@
             return null;
         }
 
-        function setCloudIndicator(state, detailText) {
-            // state: 'unconfigured' | 'signed_out' | 'syncing' | 'synced' | 'offline'
-            const dotMap = {
-                unconfigured: 'bg-slate-400',
-                signed_out: 'bg-slate-400',
-                syncing: 'bg-amber-400 animate-pulse',
-                synced: 'bg-emerald-500',
-                offline: 'bg-amber-500'
-            };
-            const labelMap = {
-                unconfigured: 'Nuvem',
-                signed_out: 'Entrar',
-                syncing: 'Salvando...',
-                synced: 'Salvo',
-                offline: 'Offline'
-            };
-            cloudStatusDot.className = `w-2 h-2 rounded-full ${dotMap[state] || 'bg-slate-400'}`;
-            cloudStatusLabel.textContent = labelMap[state] || 'Nuvem';
-            if (detailText && cloudSyncDetail) {
-                cloudSyncDetail.textContent = detailText;
-            }
+        function setCloudIndicator() {
+            // Sincronização ocorre silenciosamente em segundo plano
         }
 
-        function showCloudFeedback(message, isError = false) {
+        function showScreen(screen) {
+            loadingScreen.classList.toggle('hidden', screen !== 'loading');
+            authScreen.classList.toggle('hidden', screen !== 'auth');
+            appScreen.classList.toggle('hidden', screen !== 'app');
+        }
+
+        function showAuthFeedback(message, isError = false) {
             if (!message) {
-                cloudFeedback.classList.add('hidden');
+                authFeedback.classList.add('hidden');
                 return;
             }
-            cloudFeedback.textContent = message;
-            cloudFeedback.className = `mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium ${
-                isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+            authFeedback.textContent = message;
+            authFeedback.className = `mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium leading-relaxed ${
+                isError
+                    ? 'bg-red-50 text-red-700 border border-red-200'
+                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
             }`;
-            cloudFeedback.classList.remove('hidden');
+            authFeedback.classList.remove('hidden');
         }
 
-        function updateCloudModalView(forceEditConfig = false) {
-            const creds = getSupabaseCredentials();
-            showCloudFeedback('');
-
-            if (!creds || forceEditConfig) {
-                cloudSetupBox.classList.remove('hidden');
-                formCloudAuth.classList.add('hidden');
-                cloudAccountBox.classList.add('hidden');
-                if (creds) {
-                    document.getElementById('input-sb-url').value = creds.url;
-                    document.getElementById('input-sb-key').value = creds.anonKey;
-                }
-                return;
+        function usernameToEmail(rawInput) {
+            const cleaned = String(rawInput || '').trim().toLowerCase();
+            if (!cleaned) return { email: '', isPlainUsername: true };
+            if (cleaned.includes('@')) {
+                return { email: cleaned, isPlainUsername: false };
             }
-
-            cloudSetupBox.classList.add('hidden');
-
-            if (currentUser) {
-                formCloudAuth.classList.add('hidden');
-                cloudAccountBox.classList.remove('hidden');
-                cloudUserEmail.textContent = currentUser.email || 'Conta conectada';
-            } else {
-                cloudAccountBox.classList.add('hidden');
-                formCloudAuth.classList.remove('hidden');
-                if (creds.source === 'local') {
-                    btnEditSbConfig.classList.remove('hidden');
-                } else {
-                    btnEditSbConfig.classList.add('hidden');
-                }
+            const slug = cleaned
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9._-]/g, '');
+            if (slug.length < 3) {
+                return { email: '', isPlainUsername: true };
             }
+            return { email: `${slug}@assistentedecompras.app`, isPlainUsername: true };
         }
 
         /**
@@ -1002,7 +910,8 @@
         async function initSupabase() {
             const creds = getSupabaseCredentials();
             if (!creds || !window.supabase) {
-                setCloudIndicator('unconfigured');
+                showScreen('auth');
+                showAuthFeedback('Configuração do Supabase não encontrada.', true);
                 return;
             }
 
@@ -1013,34 +922,37 @@
                 currentUser = session ? session.user : null;
 
                 if (currentUser) {
-                    // Limpa flag inicial caso ainda não houvesse login anterior
+                    showScreen('app');
                     await pullOrSeedFromCloud();
                     subscribeRealtime();
                 } else {
-                    setCloudIndicator('signed_out');
+                    showScreen('auth');
                 }
 
                 supabaseClient.auth.onAuthStateChange(async (event, sessionNow) => {
                     const nextUser = sessionNow ? sessionNow.user : null;
                     const changedUser = (currentUser?.id || null) !== (nextUser?.id || null);
                     currentUser = nextUser;
-                    updateCloudModalView();
 
-                    if (currentUser && changedUser) {
-                        localStorage.removeItem(DIRTY_SYNC_KEY);
-                        await pullOrSeedFromCloud();
-                        subscribeRealtime();
-                    } else if (!currentUser) {
+                    if (currentUser) {
+                        showScreen('app');
+                        if (changedUser) {
+                            localStorage.removeItem(DIRTY_SYNC_KEY);
+                            await pullOrSeedFromCloud();
+                            subscribeRealtime();
+                        }
+                    } else {
                         if (realtimeChannel) {
                             supabaseClient.removeChannel(realtimeChannel);
                             realtimeChannel = null;
                         }
-                        setCloudIndicator('signed_out');
+                        showScreen('auth');
                     }
                 });
             } catch (error) {
                 console.error('Erro ao inicializar cliente Supabase:', error);
-                setCloudIndicator('unconfigured');
+                showScreen('auth');
+                showAuthFeedback('Erro ao conectar com o Supabase.', true);
             }
         }
 
@@ -1145,65 +1057,57 @@
             render();
         });
 
-        // Eventos do Modal: Nuvem Pessoal (Supabase)
-        function openCloudModal() {
-            updateCloudModalView();
-            modalCloud.classList.remove('hidden');
-        }
-
-        function closeCloudModal() {
-            modalCloud.classList.add('hidden');
-        }
-
-        document.getElementById('btn-cloud-open').addEventListener('click', openCloudModal);
-        document.getElementById('btn-cloud-close').addEventListener('click', closeCloudModal);
-        modalCloud.addEventListener('click', (e) => {
-            if (e.target === modalCloud) closeCloudModal();
-        });
-
-        document.getElementById('btn-save-sb-config').addEventListener('click', async () => {
-            const url = document.getElementById('input-sb-url').value.trim();
-            const anonKey = document.getElementById('input-sb-key').value.trim();
-            if (!url || !anonKey) {
-                showCloudFeedback('Preencha a Project URL e a Anon Key.', true);
-                return;
-            }
-            localStorage.setItem(LOCAL_SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
-            await initSupabase();
-            updateCloudModalView();
-            showCloudFeedback('Conexão Supabase salva! Agora entre ou crie sua conta.');
-        });
-
-        btnEditSbConfig.addEventListener('click', () => {
-            updateCloudModalView(true);
-        });
-
-        formCloudAuth.addEventListener('submit', async (e) => {
+        // Eventos da Tela de Login (Entrar / Cadastrar-se) e Logout
+        formAuth.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!supabaseClient) return;
-            const email = document.getElementById('input-auth-email').value.trim();
-            const password = document.getElementById('input-auth-password').value;
 
-            showCloudFeedback('Entrando...');
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) {
-                showCloudFeedback('Erro ao entrar: ' + error.message, true);
+            const { email, isPlainUsername } = usernameToEmail(inputAuthUsername.value);
+            const password = inputAuthPassword.value;
+
+            if (!email) {
+                showAuthFeedback('Digite um usuário válido (mínimo 3 caracteres).', true);
                 return;
             }
-            showCloudFeedback('Login realizado com sucesso!');
-            updateCloudModalView();
+
+            showAuthFeedback('Entrando...');
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                const msg = (error.message || '').toLowerCase();
+                if (msg.includes('invalid login credentials')) {
+                    showAuthFeedback('Usuário ou senha incorretos.', true);
+                } else if (msg.includes('email not confirmed')) {
+                    showAuthFeedback(
+                        isPlainUsername
+                            ? 'Para entrar usando apenas usuário e senha, desative "Confirm email" no Supabase (Authentication → Providers → Email).'
+                            : 'Confirme o link enviado ao seu e-mail antes de entrar.',
+                        true
+                    );
+                } else {
+                    showAuthFeedback('Erro ao entrar: ' + error.message, true);
+                }
+                return;
+            }
+            showAuthFeedback('');
+            formAuth.reset();
         });
 
         document.getElementById('btn-auth-signup').addEventListener('click', async () => {
             if (!supabaseClient) return;
-            const email = document.getElementById('input-auth-email').value.trim();
-            const password = document.getElementById('input-auth-password').value;
-            if (!email || password.length < 6) {
-                showCloudFeedback('Informe seu e-mail e uma senha de pelo menos 6 caracteres.', true);
+
+            const { email, isPlainUsername } = usernameToEmail(inputAuthUsername.value);
+            const password = inputAuthPassword.value;
+
+            if (!email) {
+                showAuthFeedback('Digite um usuário válido (mínimo 3 caracteres).', true);
+                return;
+            }
+            if (password.length < 6) {
+                showAuthFeedback('A senha precisa ter pelo menos 6 caracteres.', true);
                 return;
             }
 
-            showCloudFeedback('Criando sua conta...');
+            showAuthFeedback('Criando cadastro...');
             const { data, error } = await supabaseClient.auth.signUp({
                 email,
                 password,
@@ -1211,31 +1115,34 @@
                     emailRedirectTo: window.location.href.split('#')[0]
                 }
             });
+
             if (error) {
-                showCloudFeedback('Erro ao criar conta: ' + error.message, true);
+                const msg = (error.message || '').toLowerCase();
+                if (msg.includes('already registered')) {
+                    showAuthFeedback('Este usuário já está cadastrado. Toque em Entrar.', true);
+                } else {
+                    showAuthFeedback('Erro ao cadastrar: ' + error.message, true);
+                }
                 return;
             }
+
             if (data.session) {
-                showCloudFeedback('Conta criada e conectada!');
-                updateCloudModalView();
+                showAuthFeedback('');
+                formAuth.reset();
             } else {
-                showCloudFeedback('Conta criada! Verifique seu e-mail para confirmar (ou desative "Confirm email" no painel Auth do Supabase).');
+                showAuthFeedback(
+                    isPlainUsername
+                        ? 'Cadastro criado! Para entrar apenas com usuário e senha, desative "Confirm email" no Supabase (Authentication → Providers → Email).'
+                        : 'Cadastro criado! Verifique seu e-mail para confirmar.',
+                    false
+                );
             }
         });
 
-        document.getElementById('btn-sync-now').addEventListener('click', async () => {
-            if (localStorage.getItem(DIRTY_SYNC_KEY) === '1') {
-                await pushSnapshotToCloud();
-            } else {
-                await pullOrSeedFromCloud();
-            }
-            showCloudFeedback('Lista sincronizada com sucesso!');
-        });
-
-        document.getElementById('btn-auth-signout').addEventListener('click', async () => {
+        btnLogout.addEventListener('click', async () => {
             if (!supabaseClient) return;
             await supabaseClient.auth.signOut();
-            updateCloudModalView();
+            showAuthFeedback('');
         });
 
         // =========================================================================
