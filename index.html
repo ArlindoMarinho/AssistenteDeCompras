@@ -3,18 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>AssistenteDeCompras</title>
-    <meta name="description" content="Assistente pessoal de lista de compras organizado por rota de seções.">
+    <title>Macacart</title>
+    <meta name="description" content="Macacart — Assistente pessoal de lista de compras organizado por rota de seções.">
 
     <!-- Configurações PWA (Android, Chrome, iOS/Safari) -->
     <link rel="manifest" href="./manifest.webmanifest">
-    <meta name="theme-color" content="#0f172a">
+    <meta id="meta-theme-color" name="theme-color" content="#FAF7F0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AssistenteDeCompras">
+    <meta name="apple-mobile-web-app-title" content="Macacart">
     <link rel="icon" type="image/png" href="./icons/favicon.png?v=2">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
+
+    <!-- Inicialização antecipada do tema (segue o padrão do celular ou preferência salva sem piscar tela) -->
+    <script>
+        (function () {
+            try {
+                const pref = localStorage.getItem('assistente_compras_theme_v1') || 'system';
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = pref === 'dark' || (pref === 'system' && prefersDark);
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    const meta = document.getElementById('meta-theme-color');
+                    if (meta) meta.setAttribute('content', '#121615');
+                }
+            } catch (_) {}
+        })();
+    </script>
 
     <!-- Carregamento do Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,22 +39,72 @@
     <!-- Configuração do Projeto Supabase -->
     <script src="./config.js"></script>
 
-    <!-- Fonte Inter para máxima legibilidade -->
+    <!-- Fontes Neobrutalistas: Space Grotesk (títulos/marca) + Plus Jakarta Sans (interface) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
     <style>
+        /* Tokens da Identidade Visual Macacart (Neobrutalismo · Modo Claro e Escuro) */
+        :root {
+            --nb-bg: #FAF7F0;
+            --nb-surface: #FFFFFF;
+            --nb-muted: #EFEAE0;
+            --nb-hover: #F5F1E8;
+            --nb-checked-row: #F5F2EA;
+            --nb-ink: #121212;
+            --nb-ink-muted: #525252;
+            --nb-border: #121212;
+            --nb-divider: #E5E0D5;
+            --nb-shadow: #121212;
+            --nb-mint: #6BD4C0;
+            --nb-mint-text: #0F766E;
+            --nb-banana: #FFD43B;
+            --nb-banana-hover: #FFC814;
+            --nb-danger: #FF5A6E;
+            --nb-danger-soft: #FFE4E8;
+            --nb-danger-text: #B91C1C;
+            --nb-overlay: rgba(18, 18, 18, 0.55);
+        }
+
+        html.dark {
+            --nb-bg: #121615;
+            --nb-surface: #1B2220;
+            --nb-muted: #242E2B;
+            --nb-hover: #212A27;
+            --nb-checked-row: #161C1A;
+            --nb-ink: #F5F3EC;
+            --nb-ink-muted: #9EADA8;
+            --nb-border: #E5E2D9;
+            --nb-divider: #2C3935;
+            --nb-shadow: #000000;
+            --nb-mint: #5EEAD4;
+            --nb-mint-text: #5EEAD4;
+            --nb-banana: #FACC15;
+            --nb-banana-hover: #EAB308;
+            --nb-danger: #FB7185;
+            --nb-danger-soft: rgba(251, 113, 133, 0.16);
+            --nb-danger-text: #FDA4AF;
+            --nb-overlay: rgba(0, 0, 0, 0.72);
+        }
+
+        body {
+            background-color: var(--nb-bg);
+            color: var(--nb-ink);
+        }
+
         /* Respeita áreas seguras (notch / barra inferior) quando instalado como app no celular */
         .safe-top {
             padding-top: max(0.875rem, env(safe-area-inset-top));
@@ -46,77 +112,243 @@
         .safe-bottom {
             padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
+
+        /* Primitivos Neobrutalistas */
+        .pixel-art {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .nb-surface {
+            background-color: var(--nb-surface);
+            color: var(--nb-ink);
+        }
+
+        .nb-muted {
+            background-color: var(--nb-muted);
+        }
+
+        .nb-card {
+            background-color: var(--nb-surface);
+            border: 2px solid var(--nb-border);
+            box-shadow: 4px 4px 0 var(--nb-shadow);
+            border-radius: 1rem;
+        }
+
+        .nb-modal {
+            background-color: var(--nb-surface);
+            border: 2px solid var(--nb-border);
+            box-shadow: 5px 5px 0 var(--nb-shadow);
+        }
+
+        .nb-btn {
+            border: 2px solid var(--nb-border);
+            box-shadow: 3px 3px 0 var(--nb-shadow);
+            transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease;
+        }
+        .nb-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--nb-shadow);
+        }
+
+        .nb-btn-sm {
+            border: 2px solid var(--nb-border);
+            box-shadow: 2px 2px 0 var(--nb-shadow);
+            transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease;
+        }
+        .nb-btn-sm:active {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 0.5px 0.5px 0 var(--nb-shadow);
+        }
+
+        .nb-btn-primary {
+            background-color: var(--nb-banana);
+            color: #121212;
+        }
+        .nb-btn-primary:hover {
+            background-color: var(--nb-banana-hover);
+        }
+
+        .nb-btn-mint {
+            background-color: var(--nb-mint);
+            color: #121212;
+        }
+
+        .nb-btn-secondary {
+            background-color: var(--nb-surface);
+            color: var(--nb-ink);
+        }
+        .nb-btn-secondary:hover {
+            background-color: var(--nb-hover);
+        }
+
+        .nb-btn-danger {
+            background-color: var(--nb-danger);
+            color: #121212;
+        }
+
+        .nb-input {
+            background-color: var(--nb-surface);
+            color: var(--nb-ink);
+            border: 2px solid var(--nb-border);
+            box-shadow: 3px 3px 0 var(--nb-shadow);
+            transition: transform 100ms ease, box-shadow 100ms ease;
+        }
+        .nb-input::placeholder {
+            color: var(--nb-ink-muted);
+        }
+        .nb-input:focus {
+            outline: none;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--nb-shadow);
+        }
+
+        .nb-input-compact {
+            background-color: var(--nb-muted);
+            color: var(--nb-ink);
+            border: 2px solid var(--nb-border);
+            transition: background-color 150ms ease;
+        }
+        .nb-input-compact:focus,
+        .nb-input-compact:focus-within {
+            outline: none;
+            background-color: var(--nb-surface);
+        }
+
+        .nb-folder-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            border: 2px solid var(--nb-border);
+            border-bottom: 0;
+            border-radius: 0.65rem 0.65rem 0 0;
+            padding: 0.2rem 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #121212;
+            margin-left: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nb-item-row {
+            border-top: 1.5px solid var(--nb-divider);
+            transition: background-color 120ms ease;
+        }
+        .nb-item-row:first-child {
+            border-top: 0;
+        }
+        .nb-item-row:hover {
+            background-color: var(--nb-hover);
+        }
+        .nb-item-row.is-checked {
+            background-color: var(--nb-checked-row);
+        }
+
+        .nb-segmented {
+            background-color: var(--nb-muted);
+            border: 2px solid var(--nb-border);
+        }
+
+        .nb-dropdown {
+            background-color: var(--nb-surface);
+            border: 2px solid var(--nb-border);
+            box-shadow: 4px 4px 0 var(--nb-shadow);
+        }
+
+        .nb-overlay {
+            background-color: var(--nb-overlay);
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100">
+<body class="font-sans antialiased selection:bg-[#FFD43B] selection:text-[#121212]">
 
     <!-- Tela de Carregamento Inicial -->
-    <div id="loading-screen" class="min-h-screen flex items-center justify-center p-6">
-        <img src="./icons/icon-192.png?v=2" alt="AssistenteDeCompras" class="w-16 h-16 rounded-2xl shadow-sm animate-pulse">
+    <div id="loading-screen" class="min-h-screen flex flex-col items-center justify-center gap-3 p-6">
+        <div class="nb-card p-2 bg-[#7DCDC0] animate-pulse">
+            <img src="./icons/icon-192.png?v=2" alt="Macacart" class="w-16 h-16 rounded-xl pixel-art">
+        </div>
+        <span class="font-display text-lg font-bold tracking-tight">
+            Maca<span style="color: var(--nb-mint-text);">cart</span>
+        </span>
     </div>
 
     <!-- Tela de Login -->
     <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-5 py-8 safe-top safe-bottom">
-        <div class="w-full max-w-sm bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
-            <div class="text-center mb-6">
-                <img
-                    src="./icons/icon-192.png?v=2"
-                    alt="AssistenteDeCompras"
-                    class="w-16 h-16 rounded-2xl shadow-sm mx-auto mb-3"
-                >
-                <h1 class="text-xl font-bold text-slate-900">Login</h1>
-                <p class="text-xs font-medium text-slate-500 mt-0.5">AssistenteDeCompras</p>
+        <div class="w-full max-w-sm">
+            <!-- Aba decorativa de pasta no topo do card de login -->
+            <div class="nb-folder-tab" style="background-color: var(--nb-mint);">
+                <span>Rota de Compras</span>
             </div>
-
-            <!-- Feedback de erro/sucesso -->
-            <div id="auth-feedback" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium leading-relaxed"></div>
-
-            <form id="form-auth" class="space-y-4">
-                <div>
-                    <label for="input-auth-username" class="block text-xs font-semibold text-slate-600 mb-1.5">Usuário</label>
-                    <input
-                        id="input-auth-username"
-                        type="text"
-                        required
-                        autocomplete="username"
-                        autocapitalize="none"
-                        autocorrect="off"
-                        spellcheck="false"
-                        placeholder="Digite seu usuário"
-                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
-                    >
+            <div class="nb-card p-6 sm:p-7">
+                <div class="text-center mb-6">
+                    <div class="inline-block p-1.5 rounded-2xl border-2 mb-3" style="background-color: #7DCDC0; border-color: var(--nb-border); box-shadow: 3px 3px 0 var(--nb-shadow);">
+                        <img
+                            src="./icons/icon-192.png?v=2"
+                            alt="Macacart"
+                            class="w-16 h-16 rounded-xl pixel-art"
+                        >
+                    </div>
+                    <h1 class="font-display text-2xl font-bold tracking-tight">
+                        Maca<span style="color: var(--nb-mint-text);">cart</span>
+                    </h1>
+                    <p class="text-xs font-semibold mt-1" style="color: var(--nb-ink-muted);">
+                        Organize agora. Encontre no corredor.
+                    </p>
                 </div>
 
-                <div>
-                    <label for="input-auth-password" class="block text-xs font-semibold text-slate-600 mb-1.5">Senha</label>
-                    <input
-                        id="input-auth-password"
-                        type="password"
-                        required
-                        minlength="6"
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
-                    >
-                </div>
+                <!-- Feedback de erro/sucesso -->
+                <div id="auth-feedback" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-bold leading-relaxed border-2"></div>
 
-                <div class="space-y-2.5 pt-1">
-                    <button
-                        type="submit"
-                        id="btn-auth-signin"
-                        class="w-full py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 active:scale-[0.99] rounded-xl shadow-sm transition-all"
-                    >
-                        Entrar
-                    </button>
-                    <button
-                        type="button"
-                        id="btn-auth-signup"
-                        class="w-full py-3 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] rounded-xl transition-all"
-                    >
-                        Cadastrar-se
-                    </button>
-                </div>
-            </form>
+                <form id="form-auth" class="space-y-4">
+                    <div>
+                        <label for="input-auth-username" class="block text-xs font-bold uppercase tracking-wide mb-1.5" style="color: var(--nb-ink-muted);">Usuário</label>
+                        <input
+                            id="input-auth-username"
+                            type="text"
+                            required
+                            autocomplete="username"
+                            autocapitalize="none"
+                            autocorrect="off"
+                            spellcheck="false"
+                            placeholder="Digite seu usuário"
+                            class="nb-input w-full px-3.5 py-3 text-sm font-medium rounded-xl"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="input-auth-password" class="block text-xs font-bold uppercase tracking-wide mb-1.5" style="color: var(--nb-ink-muted);">Senha</label>
+                        <input
+                            id="input-auth-password"
+                            type="password"
+                            required
+                            minlength="6"
+                            autocomplete="current-password"
+                            placeholder="••••••••"
+                            class="nb-input w-full px-3.5 py-3 text-sm font-medium rounded-xl"
+                        >
+                    </div>
+
+                    <div class="space-y-3 pt-2">
+                        <button
+                            type="submit"
+                            id="btn-auth-signin"
+                            class="nb-btn nb-btn-primary w-full py-3 px-4 text-sm font-extrabold rounded-xl"
+                        >
+                            Entrar
+                        </button>
+                        <button
+                            type="button"
+                            id="btn-auth-signup"
+                            class="nb-btn nb-btn-secondary w-full py-3 px-4 text-sm font-bold rounded-xl"
+                        >
+                            Cadastrar-se
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -124,48 +356,66 @@
     <div id="app-screen" class="hidden pb-32">
 
     <!-- Cabeçalho Fixo (Sticky) -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div class="max-w-lg mx-auto px-4 safe-top pb-3">
-            <!-- Linha Superior: Título, Instalar, Nova lista e Sair -->
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
-                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-                        </svg>
-                    </span>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
-                        AssistenteDeCompras
-                    </h1>
+    <header class="sticky top-0 z-30 border-b-2" style="background-color: var(--nb-bg); border-color: var(--nb-border);">
+        <div class="max-w-lg mx-auto px-4 safe-top pb-3.5">
+            <!-- Linha Superior: Mascote + Macacart, Instalar, Tema e Configurações -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl border-2 overflow-hidden shrink-0 flex items-center justify-center" style="background-color: #7DCDC0; border-color: var(--nb-border); box-shadow: 2px 2px 0 var(--nb-shadow);">
+                        <img src="./icons/icon-192.png?v=2" alt="Macacart" class="w-full h-full object-cover pixel-art">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight leading-none truncate">
+                            Maca<span style="color: var(--nb-mint-text);">cart</span>
+                        </h1>
+                        <p class="text-[11px] font-semibold leading-tight mt-0.5 truncate" style="color: var(--nb-ink-muted);">
+                            Rota de supermercado
+                        </p>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
                     <!-- Botão Instalar PWA (visível quando suportado pelo navegador) -->
                     <button
                         id="btn-install-pwa"
                         type="button"
-                        class="hidden items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition-colors"
+                        class="hidden nb-btn-sm nb-btn-mint items-center gap-1 text-xs font-extrabold px-2.5 py-2 rounded-xl"
                         title="Instalar aplicativo no celular"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                         </svg>
                         <span>Instalar</span>
                     </button>
 
-                    <!-- Menu de Configurações (3 traços) -->
+                    <!-- Botão Rápido: Alternar Claro / Escuro -->
+                    <button
+                        id="btn-theme-toggle"
+                        type="button"
+                        class="nb-btn-sm nb-btn-secondary w-10 h-10 flex items-center justify-center rounded-xl"
+                        title="Alternar tema claro/escuro"
+                        aria-label="Alternar tema claro ou escuro"
+                    >
+                        <svg id="icon-theme-sun" xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                        <svg id="icon-theme-moon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Menu de Configurações -->
                     <div class="relative" id="settings-menu-wrapper">
                         <button
                             id="btn-settings-menu"
                             type="button"
-                            class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200/70 rounded-xl transition-colors"
+                            class="nb-btn-sm nb-btn-secondary w-10 h-10 flex items-center justify-center rounded-xl"
                             title="Configurações"
                             aria-label="Abrir configurações"
                             aria-expanded="false"
                             aria-haspopup="true"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
                             </svg>
                         </button>
@@ -173,17 +423,18 @@
                         <!-- Dropdown de Configurações -->
                         <div
                             id="settings-dropdown"
-                            class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50"
+                            class="hidden nb-dropdown absolute right-0 mt-2.5 w-64 rounded-2xl py-2.5 z-50"
                             role="menu"
                         >
-                            <div class="px-3.5 pt-1 pb-1.5">
-                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">Tipo de lista</p>
-                                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                            <!-- Tipo de Lista -->
+                            <div class="px-3.5 pt-1 pb-2">
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider mb-2" style="color: var(--nb-ink-muted);">Tipo de lista</p>
+                                <div class="nb-segmented grid grid-cols-2 gap-1 p-1 rounded-xl">
                                     <button
                                         id="btn-mode-simple"
                                         type="button"
                                         data-mode="simple"
-                                        class="mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all"
+                                        class="mode-btn py-1.5 px-2 text-xs font-bold rounded-lg transition-all"
                                     >
                                         Simples
                                     </button>
@@ -191,22 +442,51 @@
                                         id="btn-mode-complete"
                                         type="button"
                                         data-mode="complete"
-                                        class="mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all"
+                                        class="mode-btn py-1.5 px-2 text-xs font-bold rounded-lg transition-all"
                                     >
                                         Completa
                                     </button>
                                 </div>
                             </div>
 
-                            <div class="border-t border-slate-100 my-1.5"></div>
+                            <!-- Aparência / Tema -->
+                            <div class="px-3.5 pt-1.5 pb-2">
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider mb-2" style="color: var(--nb-ink-muted);">Tema</p>
+                                <div class="nb-segmented grid grid-cols-3 gap-1 p-1 rounded-xl">
+                                    <button
+                                        type="button"
+                                        data-theme-pref="system"
+                                        class="theme-pref-btn py-1.5 px-1.5 text-xs font-bold rounded-lg transition-all"
+                                    >
+                                        Auto
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-theme-pref="light"
+                                        class="theme-pref-btn py-1.5 px-1.5 text-xs font-bold rounded-lg transition-all"
+                                    >
+                                        Claro
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-theme-pref="dark"
+                                        class="theme-pref-btn py-1.5 px-1.5 text-xs font-bold rounded-lg transition-all"
+                                    >
+                                        Escuro
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-t-2 my-1.5" style="border-color: var(--nb-divider);"></div>
 
                             <button
                                 id="btn-reset-open"
                                 type="button"
                                 role="menuitem"
-                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors text-left"
+                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-bold transition-colors text-left hover:opacity-80"
+                                style="color: var(--nb-ink);"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--nb-ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                                 </svg>
                                 <span>Nova lista</span>
@@ -216,9 +496,10 @@
                                 id="btn-logout"
                                 type="button"
                                 role="menuitem"
-                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 active:bg-red-100/70 transition-colors text-left"
+                                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-bold transition-colors text-left hover:opacity-80"
+                                style="color: var(--nb-danger-text);"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
                                 </svg>
                                 <span>Sair da conta</span>
@@ -228,41 +509,41 @@
                 </div>
             </div>
 
-            <!-- Barra de Progresso -->
+            <!-- Barra de Progresso Neobrutalista -->
             <div class="mb-3">
-                <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
-                    <span id="progress-text">0 de 0 itens</span>
-                    <span id="progress-percent" class="font-bold text-slate-800">0%</span>
+                <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                    <span id="progress-text" style="color: var(--nb-ink-muted);">0 de 0 itens</span>
+                    <span id="progress-percent" class="font-display font-bold tabular-nums">0%</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-3.5 rounded-full overflow-hidden border-2" style="background-color: var(--nb-surface); border-color: var(--nb-border); box-shadow: 2px 2px 0 var(--nb-shadow);">
                     <div
                         id="progress-bar"
-                        class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out"
-                        style="width: 0%"
+                        class="h-full transition-all duration-300 ease-out"
+                        style="width: 0%; background-color: var(--nb-mint);"
                     ></div>
                 </div>
             </div>
 
             <!-- Botões de Filtro Rápido -->
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Filtrar itens">
+            <div class="nb-segmented grid grid-cols-3 gap-1.5 p-1 rounded-xl" style="box-shadow: 3px 3px 0 var(--nb-shadow);" role="tablist" aria-label="Filtrar itens">
                 <button
                     type="button"
                     data-filter="all"
-                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-bold rounded-lg transition-all"
                 >
                     Todos
                 </button>
                 <button
                     type="button"
                     data-filter="pending"
-                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-bold rounded-lg transition-all"
                 >
                     Faltam
                 </button>
                 <button
                     type="button"
                     data-filter="checked"
-                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all"
+                    class="filter-btn py-1.5 px-2 text-xs sm:text-sm font-bold rounded-lg transition-all"
                 >
                     Pegos
                 </button>
@@ -271,53 +552,50 @@
     </header>
 
     <!-- Conteúdo Principal -->
-    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
         <!-- Banner Comemorativo (Oculto até concluir 100%) -->
         <div
             id="completion-banner"
-            class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition-all duration-300"
+            class="hidden nb-card p-4 flex items-center gap-3.5 transition-all duration-300"
+            style="background-color: var(--nb-mint); color: #121212;"
         >
-            <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
-                </svg>
+            <div class="w-12 h-12 rounded-xl border-2 border-[#121212] bg-white overflow-hidden shrink-0" style="box-shadow: 2px 2px 0 #121212;">
+                <img src="./icons/icon-192.png?v=2" alt="Macacart feliz" class="w-full h-full object-cover pixel-art">
             </div>
             <div>
-                <h2 class="text-sm font-bold text-emerald-900">Compra concluída!</h2>
-                <p class="text-xs text-emerald-700 mt-0.5">Todos os itens da lista foram pegos. Pronto para ir aos caixas.</p>
+                <h2 class="font-display text-base font-bold leading-tight">Compra concluída!</h2>
+                <p class="text-xs font-semibold mt-0.5 opacity-90">Todos os itens da lista foram pegos. Pronto para ir aos caixas.</p>
             </div>
         </div>
 
         <!-- Container das Seções da Rota -->
-        <div id="sections-container" class="space-y-4"></div>
+        <div id="sections-container" class="space-y-5"></div>
 
         <!-- Estado Vazio para Filtros -->
-        <div id="empty-state" class="hidden text-center py-12 px-4">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                </svg>
+        <div id="empty-state" class="hidden nb-card text-center py-10 px-5">
+            <div class="w-16 h-16 rounded-2xl border-2 overflow-hidden mx-auto mb-3.5" style="background-color: #7DCDC0; border-color: var(--nb-border); box-shadow: 3px 3px 0 var(--nb-shadow);">
+                <img src="./icons/icon-192.png?v=2" alt="Macacart" class="w-full h-full object-cover pixel-art">
             </div>
-            <p id="empty-state-text" class="text-sm font-medium text-slate-500"></p>
+            <p id="empty-state-text" class="text-sm font-bold max-w-xs mx-auto leading-relaxed" style="color: var(--nb-ink-muted);"></p>
         </div>
     </main>
 
     <!-- Barra Inferior Fixa: Subtotal (Lista Completa) + Ações -->
-    <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2.5 safe-bottom">
+    <div class="fixed bottom-0 inset-x-0 z-20 border-t-2 px-3 pt-2.5 safe-bottom" style="background-color: var(--nb-bg); border-color: var(--nb-border);">
         <div class="max-w-lg mx-auto space-y-2.5">
             <!-- Subtotal (visível apenas na Lista Completa) -->
-            <div id="subtotal-bar" class="hidden flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100/90 border border-slate-200/80">
-                <span class="text-xs font-semibold text-slate-600">Subtotal da lista</span>
-                <span id="subtotal-value" class="text-base font-bold text-slate-900 tabular-nums">R$ 0,00</span>
+            <div id="subtotal-bar" class="hidden flex items-center justify-between px-3.5 py-2 rounded-xl border-2" style="background-color: var(--nb-surface); border-color: var(--nb-border); box-shadow: 3px 3px 0 var(--nb-shadow);">
+                <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--nb-ink-muted);">Subtotal da lista</span>
+                <span id="subtotal-value" class="font-display text-base font-bold tabular-nums">R$ 0,00</span>
             </div>
 
             <div class="flex gap-2.5">
                 <button
                     id="btn-import-open"
                     type="button"
-                    class="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-sm py-3.5 px-3 rounded-xl transition-all"
+                    class="nb-btn nb-btn-secondary flex-1 flex items-center justify-center gap-2 font-bold text-sm py-3.5 px-3 rounded-xl"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
                     </svg>
                     <span>Importar lista</span>
@@ -325,9 +603,9 @@
                 <button
                     id="btn-add-open"
                     type="button"
-                    class="flex-1 flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-3 rounded-xl shadow-sm transition-all"
+                    class="nb-btn nb-btn-primary flex-1 flex items-center justify-center gap-2 font-extrabold text-sm py-3.5 px-3 rounded-xl"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                     <span>Adicionar item</span>
@@ -337,12 +615,12 @@
     </div>
 
     <!-- Modal: Adicionar Item -->
-    <div id="modal-add" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl">
+    <div id="modal-add" class="hidden nb-overlay fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="nb-modal w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-bold text-slate-900">Adicionar item</h3>
-                <button id="btn-add-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <h3 class="font-display text-lg font-bold">Adicionar item</h3>
+                <button id="btn-add-close" type="button" class="nb-btn-sm nb-btn-secondary w-9 h-9 flex items-center justify-center rounded-xl" aria-label="Fechar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
@@ -350,24 +628,24 @@
 
             <form id="form-add-item" class="space-y-4">
                 <div>
-                    <label for="input-item-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do item</label>
+                    <label for="input-item-name" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--nb-ink-muted);">Nome do item</label>
                     <input
                         id="input-item-name"
                         type="text"
                         required
                         placeholder="Ex: Café, Detergente, Leite..."
-                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                        class="nb-input w-full px-3.5 py-3 text-sm font-medium rounded-xl"
                     >
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="select-item-section" class="block text-xs font-semibold text-slate-600">Categoria</label>
-                        <span id="add-auto-hint" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+                        <label for="select-item-section" class="block text-xs font-extrabold uppercase tracking-wide" style="color: var(--nb-ink-muted);">Categoria</label>
+                        <span id="add-auto-hint" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full border"></span>
                     </div>
                     <select
                         id="select-item-section"
-                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+                        class="nb-input w-full px-3.5 py-3 text-sm font-semibold rounded-xl"
                     >
                         <option value="limpeza">1. Higiene e Limpeza</option>
                         <option value="mercearia">2. Mercearia</option>
@@ -377,17 +655,17 @@
                     </select>
                 </div>
 
-                <div class="flex gap-2.5 pt-1">
+                <div class="flex gap-2.5 pt-2">
                     <button
                         type="button"
                         id="btn-add-cancel"
-                        class="flex-1 py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-secondary flex-1 py-3 px-4 text-sm font-bold rounded-xl"
                     >
                         Cancelar
                     </button>
                     <button
                         type="submit"
-                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-primary flex-1 py-3 px-4 text-sm font-extrabold rounded-xl"
                     >
                         Adicionar
                     </button>
@@ -397,20 +675,20 @@
     </div>
 
     <!-- Modal: Importar Lista (Colar Texto ou Arquivo .txt) -->
-    <div id="modal-import" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom shadow-xl max-h-[90vh] flex flex-col">
+    <div id="modal-import" class="hidden nb-overlay fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="nb-modal w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 safe-bottom max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between mb-3 shrink-0">
-                <h3 class="text-base font-bold text-slate-900">Importar lista</h3>
-                <button id="btn-import-close" type="button" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <h3 class="font-display text-lg font-bold">Importar lista</h3>
+                <button id="btn-import-close" type="button" class="nb-btn-sm nb-btn-secondary w-9 h-9 flex items-center justify-center rounded-xl" aria-label="Fechar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
             </div>
 
             <!-- Etapa 1: Colar texto ou carregar arquivo .txt -->
-            <div id="import-step-input" class="space-y-3.5 overflow-y-auto">
-                <p class="text-xs text-slate-600 leading-relaxed">
+            <div id="import-step-input" class="space-y-3.5 overflow-y-auto pb-1">
+                <p class="text-xs font-medium leading-relaxed" style="color: var(--nb-ink-muted);">
                     Cole sua lista abaixo (um item por linha ou separados por vírgula) ou escolha um arquivo <strong>.txt</strong>. As categorias serão preenchidas automaticamente.
                 </p>
 
@@ -419,7 +697,7 @@
                         id="textarea-import"
                         rows="6"
                         placeholder="Ex:&#10;2 arroz branco&#10;feijão carioca&#10;sabão em pó, amaciante&#10;alface, 2 tomates&#10;queijo prato"
-                        class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all resize-none"
+                        class="nb-input w-full px-3.5 py-3 text-sm font-medium rounded-xl resize-none"
                     ></textarea>
                 </div>
 
@@ -428,30 +706,30 @@
                     <button
                         type="button"
                         id="btn-import-file"
-                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-colors"
+                        class="nb-btn-sm nb-btn-secondary inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
                         <span>Carregar arquivo .txt</span>
                     </button>
-                    <span id="import-file-status" class="text-[11px] text-slate-500 truncate"></span>
+                    <span id="import-file-status" class="text-[11px] font-semibold truncate" style="color: var(--nb-ink-muted);"></span>
                 </div>
 
-                <div id="import-input-error" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200"></div>
+                <div id="import-input-error" class="hidden px-3 py-2 rounded-xl text-xs font-bold border-2" style="background-color: var(--nb-danger-soft); color: var(--nb-danger-text); border-color: var(--nb-danger);"></div>
 
                 <div class="flex gap-2.5 pt-1">
                     <button
                         type="button"
                         id="btn-import-cancel"
-                        class="flex-1 py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-secondary flex-1 py-3 px-4 text-sm font-bold rounded-xl"
                     >
                         Cancelar
                     </button>
                     <button
                         type="button"
                         id="btn-import-analyze"
-                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-primary flex-1 py-3 px-4 text-sm font-extrabold rounded-xl"
                     >
                         Categorizar itens
                     </button>
@@ -461,19 +739,20 @@
             <!-- Etapa 2: Prévia editável com categorias sugeridas -->
             <div id="import-step-preview" class="hidden flex-col min-h-0 flex-1 space-y-3">
                 <div class="flex items-center justify-between gap-2 shrink-0">
-                    <p id="import-preview-summary" class="text-xs font-medium text-slate-600"></p>
+                    <p id="import-preview-summary" class="text-xs font-bold" style="color: var(--nb-ink-muted);"></p>
                     <button
                         type="button"
                         id="btn-import-back"
-                        class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline shrink-0"
+                        class="text-xs font-extrabold underline shrink-0"
+                        style="color: var(--nb-mint-text);"
                     >
                         Editar texto
                     </button>
                 </div>
 
-                <div id="import-preview-list" class="overflow-y-auto space-y-2 pr-0.5 max-h-[48vh]"></div>
+                <div id="import-preview-list" class="overflow-y-auto space-y-2.5 pr-1 max-h-[48vh]"></div>
 
-                <p class="text-[11px] text-slate-500 shrink-0">
+                <p class="text-[11px] font-medium shrink-0" style="color: var(--nb-ink-muted);">
                     Ajustes feitos na categoria são salvos no seu aprendizado pessoal para as próximas listas.
                 </p>
 
@@ -481,14 +760,14 @@
                     <button
                         type="button"
                         id="btn-import-back-2"
-                        class="py-3 px-4 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-secondary py-3 px-4 text-sm font-bold rounded-xl"
                     >
                         Voltar
                     </button>
                     <button
                         type="button"
                         id="btn-import-confirm"
-                        class="flex-1 py-3 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-primary flex-1 py-3 px-4 text-sm font-extrabold rounded-xl"
                     >
                         Adicionar itens
                     </button>
@@ -498,25 +777,25 @@
     </div>
 
     <!-- Modal: Começar Nova Lista -->
-    <div id="modal-reset" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl">
-            <h3 class="text-base font-bold text-slate-900 mb-1.5">Começar uma nova lista?</h3>
-            <p class="text-sm text-slate-600 mb-5">
+    <div id="modal-reset" class="hidden nb-overlay fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="nb-modal w-full max-w-sm rounded-2xl p-5">
+            <h3 class="font-display text-lg font-bold mb-1.5">Começar uma nova lista?</h3>
+            <p class="text-sm font-medium mb-5" style="color: var(--nb-ink-muted);">
                 Isso vai limpar todos os itens da lista atual para começar do zero.
             </p>
-            <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2.5">
                 <div class="flex gap-2.5">
                     <button
                         type="button"
                         id="btn-reset-cancel"
-                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-secondary flex-1 py-2.5 px-4 text-sm font-bold rounded-xl"
                     >
                         Cancelar
                     </button>
                     <button
                         type="button"
                         id="btn-reset-confirm"
-                        class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+                        class="nb-btn nb-btn-danger flex-1 py-2.5 px-4 text-sm font-extrabold rounded-xl"
                     >
                         Limpar lista
                     </button>
@@ -524,7 +803,8 @@
                 <button
                     type="button"
                     id="btn-uncheck-only"
-                    class="w-full py-2 px-3 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-xl transition-colors"
+                    class="w-full py-2 px-3 text-xs font-bold underline rounded-xl transition-opacity hover:opacity-75"
+                    style="color: var(--nb-ink-muted);"
                 >
                     Apenas desmarcar os itens marcados
                 </button>
@@ -544,70 +824,50 @@
                 number: 1,
                 title: 'Higiene e Limpeza',
                 theme: {
-                    headerBg: 'bg-blue-50',
-                    headerBorder: 'border-blue-100',
-                    badgeBg: 'bg-blue-600',
-                    text: 'text-blue-900',
-                    counterBg: 'bg-blue-100 text-blue-800',
-                    checkBg: 'bg-blue-600 border-blue-600'
+                    accent: '#74C0FC',
+                    tabLabel: 'Rota 1'
                 },
-                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>`
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>`
             },
             {
                 id: 'mercearia',
                 number: 2,
                 title: 'Mercearia',
                 theme: {
-                    headerBg: 'bg-amber-50',
-                    headerBorder: 'border-amber-100',
-                    badgeBg: 'bg-amber-600',
-                    text: 'text-amber-900',
-                    counterBg: 'bg-amber-100 text-amber-800',
-                    checkBg: 'bg-amber-600 border-amber-600'
+                    accent: '#FFA94D',
+                    tabLabel: 'Rota 2'
                 },
-                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>`
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>`
             },
             {
                 id: 'padaria',
                 number: 3,
                 title: 'Padaria',
                 theme: {
-                    headerBg: 'bg-yellow-50',
-                    headerBorder: 'border-yellow-200/70',
-                    badgeBg: 'bg-yellow-500',
-                    text: 'text-yellow-900',
-                    counterBg: 'bg-yellow-100 text-yellow-800',
-                    checkBg: 'bg-yellow-500 border-yellow-500'
+                    accent: '#FFE066',
+                    tabLabel: 'Rota 3'
                 },
-                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3Z"/><path d="M8 10v2"/><path d="M12 9v3"/><path d="M16 10v2"/></svg>`
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3Z"/><path d="M8 10v2"/><path d="M12 9v3"/><path d="M16 10v2"/></svg>`
             },
             {
                 id: 'hortifruti',
                 number: 4,
                 title: 'Hortifrúti',
                 theme: {
-                    headerBg: 'bg-emerald-50',
-                    headerBorder: 'border-emerald-100',
-                    badgeBg: 'bg-emerald-600',
-                    text: 'text-emerald-900',
-                    counterBg: 'bg-emerald-100 text-emerald-800',
-                    checkBg: 'bg-emerald-600 border-emerald-600'
+                    accent: '#69DB7C',
+                    tabLabel: 'Rota 4'
                 },
-                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.5-5 1.5S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.5-5 1.5S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
             },
             {
                 id: 'frios',
                 number: 5,
                 title: 'Frios, Laticínios e Congelados',
                 theme: {
-                    headerBg: 'bg-cyan-50',
-                    headerBorder: 'border-cyan-100',
-                    badgeBg: 'bg-cyan-700',
-                    text: 'text-cyan-950',
-                    counterBg: 'bg-cyan-100 text-cyan-900',
-                    checkBg: 'bg-cyan-700 border-cyan-700'
+                    accent: '#66D9E8',
+                    tabLabel: 'Rota 5'
                 },
-                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`
             }
         ];
 
@@ -621,11 +881,13 @@
         const LOCAL_SB_CONFIG_KEY = 'assai_benfica_sb_config_v1';
         const CATEGORY_PREFS_KEY = 'assistente_compras_category_prefs_v1';
         const LIST_MODE_KEY = 'assistente_compras_list_mode_v1';
+        const THEME_PREF_KEY = 'assistente_compras_theme_v1';
 
         // Estado da aplicação
         let items = loadItems();
         let userCategoryPrefs = loadCategoryPrefs();
         let listMode = loadListMode(); // 'simple' | 'complete'
+        let themePref = loadThemePref(); // 'system' | 'light' | 'dark'
         let currentFilter = 'all'; // 'all' | 'pending' | 'checked'
         let addModalManualCategory = false;
         let importPreviewItems = [];
@@ -648,11 +910,16 @@
         const emptyStateText = document.getElementById('empty-state-text');
         const filterButtons = document.querySelectorAll('.filter-btn');
 
-        // Menu de Configurações e Subtotal
+        // Menu de Configurações, Tema e Subtotal
         const settingsMenuWrapper = document.getElementById('settings-menu-wrapper');
         const btnSettingsMenu = document.getElementById('btn-settings-menu');
         const settingsDropdown = document.getElementById('settings-dropdown');
         const modeButtons = document.querySelectorAll('.mode-btn');
+        const themePrefButtons = document.querySelectorAll('.theme-pref-btn');
+        const btnThemeToggle = document.getElementById('btn-theme-toggle');
+        const iconThemeSun = document.getElementById('icon-theme-sun');
+        const iconThemeMoon = document.getElementById('icon-theme-moon');
+        const metaThemeColor = document.getElementById('meta-theme-color');
         const subtotalBar = document.getElementById('subtotal-bar');
         const subtotalValue = document.getElementById('subtotal-value');
 
@@ -817,15 +1084,91 @@
         }
 
         /**
+         * Carrega a preferência de tema ('system' | 'light' | 'dark')
+         */
+        function loadThemePref() {
+            try {
+                const saved = localStorage.getItem(THEME_PREF_KEY);
+                if (saved === 'light' || saved === 'dark' || saved === 'system') {
+                    return saved;
+                }
+            } catch (_) {}
+            return 'system';
+        }
+
+        function isSystemDark() {
+            return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        function isDarkActive() {
+            return themePref === 'dark' || (themePref === 'system' && isSystemDark());
+        }
+
+        /**
+         * Aplica o tema claro/escuro no documento e sincroniza os controles da UI
+         */
+        function applyTheme() {
+            const dark = isDarkActive();
+            document.documentElement.classList.toggle('dark', dark);
+
+            if (metaThemeColor) {
+                metaThemeColor.setAttribute('content', dark ? '#121615' : '#FAF7F0');
+            }
+
+            if (iconThemeSun && iconThemeMoon) {
+                iconThemeSun.classList.toggle('hidden', !dark);
+                iconThemeMoon.classList.toggle('hidden', dark);
+            }
+
+            if (btnThemeToggle) {
+                btnThemeToggle.title = dark ? 'Mudar para tema claro' : 'Mudar para tema escuro';
+            }
+
+            themePrefButtons.forEach(btn => {
+                const isActive = btn.dataset.themePref === themePref;
+                if (isActive) {
+                    btn.className = 'theme-pref-btn py-1.5 px-1.5 text-xs font-extrabold rounded-lg transition-all border-2';
+                    btn.style.backgroundColor = 'var(--nb-banana)';
+                    btn.style.color = '#121212';
+                    btn.style.borderColor = 'var(--nb-border)';
+                } else {
+                    btn.className = 'theme-pref-btn py-1.5 px-1.5 text-xs font-bold rounded-lg transition-all border-2 border-transparent';
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--nb-ink-muted)';
+                    btn.style.borderColor = 'transparent';
+                }
+            });
+        }
+
+        function setThemePref(pref) {
+            if (pref !== 'system' && pref !== 'light' && pref !== 'dark') return;
+            themePref = pref;
+            try {
+                localStorage.setItem(THEME_PREF_KEY, themePref);
+            } catch (_) {}
+            applyTheme();
+        }
+
+        function toggleQuickTheme() {
+            setThemePref(isDarkActive() ? 'light' : 'dark');
+        }
+
+        /**
          * Atualiza o estilo dos botões de filtro
          */
         function updateFilterButtons() {
             filterButtons.forEach(btn => {
                 const isActive = btn.dataset.filter === currentFilter;
                 if (isActive) {
-                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-xs';
+                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-extrabold rounded-lg transition-all border-2';
+                    btn.style.backgroundColor = 'var(--nb-banana)';
+                    btn.style.color = '#121212';
+                    btn.style.borderColor = 'var(--nb-border)';
                 } else {
-                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+                    btn.className = 'filter-btn py-1.5 px-2 text-xs sm:text-sm font-bold rounded-lg transition-all border-2 border-transparent';
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--nb-ink-muted)';
+                    btn.style.borderColor = 'transparent';
                 }
             });
         }
@@ -863,9 +1206,15 @@
             modeButtons.forEach(btn => {
                 const isActive = btn.dataset.mode === listMode;
                 if (isActive) {
-                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-xs';
+                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-extrabold rounded-lg transition-all border-2';
+                    btn.style.backgroundColor = 'var(--nb-mint)';
+                    btn.style.color = '#121212';
+                    btn.style.borderColor = 'var(--nb-border)';
                 } else {
-                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+                    btn.className = 'mode-btn py-1.5 px-2 text-xs font-bold rounded-lg transition-all border-2 border-transparent';
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--nb-ink-muted)';
+                    btn.style.borderColor = 'transparent';
                 }
             });
         }
@@ -911,25 +1260,36 @@
 
                 const isSectionComplete = sectionTotal > 0 && sectionChecked === sectionTotal;
 
-                // Card da Seção
+                // Container da Seção com aba estilo pasta neobrutalista
                 const sectionEl = document.createElement('section');
-                sectionEl.className = 'bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden';
 
-                // Cabeçalho da Seção
+                const tabEl = document.createElement('div');
+                tabEl.className = 'nb-folder-tab';
+                tabEl.style.backgroundColor = section.theme.accent;
+                tabEl.textContent = section.theme.tabLabel;
+
+                const cardEl = document.createElement('div');
+                cardEl.className = 'nb-card overflow-hidden';
+
+                // Cabeçalho da Seção (quadrado de ícone colorido + título + contador)
+                const counterBg = isSectionComplete ? 'var(--nb-mint)' : section.theme.accent;
                 const headerHtml = `
-                    <div class="${section.theme.headerBg} border-b ${section.theme.headerBorder} px-4 py-3 flex items-center justify-between gap-2">
+                    <div class="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b-2" style="border-color: var(--nb-border);">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-full ${section.theme.badgeBg} text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                ${section.number}
-                            </span>
-                            <span class="${section.theme.text} shrink-0 opacity-85">
+                            <span
+                                class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0"
+                                style="background-color: ${section.theme.accent}; border-color: var(--nb-border); color: #121212; box-shadow: 2px 2px 0 var(--nb-shadow);"
+                            >
                                 ${section.icon}
                             </span>
-                            <h2 class="text-sm font-bold ${section.theme.text} truncate">
+                            <h2 class="font-display text-sm sm:text-base font-bold truncate">
                                 ${section.title}
                             </h2>
                         </div>
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${isSectionComplete ? 'bg-emerald-500 text-white' : section.theme.counterBg}">
+                        <span
+                            class="font-display text-xs font-bold px-2.5 py-1 rounded-lg border-2 shrink-0 tabular-nums"
+                            style="background-color: ${counterBg}; border-color: var(--nb-border); color: #121212;"
+                        >
                             ${sectionChecked}/${sectionTotal}
                         </span>
                     </div>
@@ -937,22 +1297,25 @@
 
                 // Lista de Itens da Seção
                 const listEl = document.createElement('ul');
-                listEl.className = 'divide-y divide-slate-100';
 
                 filteredItems.forEach(item => {
                     const li = document.createElement('li');
-                    li.className = `flex items-center justify-between gap-2 ${isComplete ? 'px-3 py-3' : 'px-4 py-3.5'} cursor-pointer select-none transition-colors active:bg-slate-100 ${item.checked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}`;
+                    li.className = `nb-item-row flex items-center justify-between gap-2 ${isComplete ? 'px-3 py-3' : 'px-3.5 py-3.5'} cursor-pointer select-none ${item.checked ? 'is-checked' : ''}`;
                     li.setAttribute('role', 'checkbox');
                     li.setAttribute('aria-checked', item.checked ? 'true' : 'false');
                     li.addEventListener('click', () => toggleItem(item.id));
 
-                    const checkboxClasses = item.checked
-                        ? `${section.theme.checkBg} text-white scale-100`
-                        : 'border-slate-300 bg-white text-transparent';
+                    const checkboxStyle = item.checked
+                        ? `background-color: ${section.theme.accent}; border-color: var(--nb-border); color: #121212; box-shadow: 1.5px 1.5px 0 var(--nb-shadow);`
+                        : `background-color: var(--nb-surface); border-color: var(--nb-border); color: transparent; box-shadow: 2px 2px 0 var(--nb-shadow);`;
+
+                    const textStyle = item.checked
+                        ? 'color: var(--nb-ink-muted);'
+                        : 'color: var(--nb-ink);';
 
                     const textClasses = item.checked
-                        ? 'line-through text-slate-400'
-                        : 'text-slate-800 font-medium';
+                        ? 'line-through font-medium opacity-75'
+                        : 'font-semibold';
 
                     const qtyValue = item.quantity !== undefined ? item.quantity : 1;
                     const priceText = formatPriceInputValue(item.price);
@@ -967,10 +1330,10 @@
                                 value="${qtyValue}"
                                 aria-label="Quantidade"
                                 title="Quantidade"
-                                class="input-item-qty w-12 px-1.5 py-1.5 text-xs font-semibold text-center text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white tabular-nums"
+                                class="input-item-qty nb-input-compact w-12 px-1.5 py-1.5 text-xs font-bold text-center rounded-lg tabular-nums"
                             >
-                            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-white">
-                                <span class="text-[11px] font-medium text-slate-400 mr-0.5 select-none">R$</span>
+                            <div class="nb-input-compact flex items-center rounded-lg px-1.5 py-1.5">
+                                <span class="text-[11px] font-bold mr-0.5 select-none" style="color: var(--nb-ink-muted);">R$</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -978,31 +1341,33 @@
                                     placeholder="0,00"
                                     aria-label="Valor unitário"
                                     title="Valor unitário"
-                                    class="input-item-price w-14 text-xs font-semibold text-right text-slate-800 bg-transparent focus:outline-none tabular-nums"
+                                    class="input-item-price w-14 text-xs font-bold text-right bg-transparent focus:outline-none tabular-nums"
+                                    style="color: var(--nb-ink);"
                                 >
                             </div>
                         </div>
                     ` : '';
 
                     li.innerHTML = `
-                        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-                            <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${checkboxClasses}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-150" style="${checkboxStyle}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
                             </div>
-                            <span class="text-sm sm:text-base transition-all duration-200 leading-snug break-words min-w-0 ${textClasses}">
+                            <span class="text-sm sm:text-base transition-all duration-150 leading-snug break-words min-w-0 ${textClasses}" style="${textStyle}">
                                 ${escapeHtml(item.name)}
                             </span>
                         </div>
                         ${completeInputsHtml}
                         <button
                             type="button"
-                            class="btn-delete-item p-1.5 -mr-1 text-slate-400 hover:text-red-500 active:text-red-600 rounded-lg transition-colors shrink-0"
+                            class="btn-delete-item p-1.5 -mr-1 rounded-lg transition-colors shrink-0 hover:opacity-100 opacity-60"
+                            style="color: var(--nb-ink-muted);"
                             title="Remover item"
                             aria-label="Remover item"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                             </svg>
                         </button>
@@ -1045,8 +1410,10 @@
                     listEl.appendChild(li);
                 });
 
-                sectionEl.innerHTML = headerHtml;
-                sectionEl.appendChild(listEl);
+                cardEl.innerHTML = headerHtml;
+                cardEl.appendChild(listEl);
+                sectionEl.appendChild(tabEl);
+                sectionEl.appendChild(cardEl);
                 sectionsContainer.appendChild(sectionEl);
             });
 
@@ -1466,11 +1833,16 @@
                 return;
             }
             authFeedback.textContent = message;
-            authFeedback.className = `mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium leading-relaxed ${
-                isError
-                    ? 'bg-red-50 text-red-700 border border-red-200'
-                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            }`;
+            authFeedback.className = 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-bold leading-relaxed border-2';
+            if (isError) {
+                authFeedback.style.backgroundColor = 'var(--nb-danger-soft)';
+                authFeedback.style.color = 'var(--nb-danger-text)';
+                authFeedback.style.borderColor = 'var(--nb-danger)';
+            } else {
+                authFeedback.style.backgroundColor = 'var(--nb-mint)';
+                authFeedback.style.color = '#121212';
+                authFeedback.style.borderColor = 'var(--nb-border)';
+            }
             authFeedback.classList.remove('hidden');
         }
 
@@ -1748,10 +2120,16 @@
         function updateAddAutoHint(source) {
             if (source === 'learned') {
                 addAutoHint.textContent = 'Aprendido';
-                addAutoHint.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+                addAutoHint.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full border';
+                addAutoHint.style.backgroundColor = 'var(--nb-mint)';
+                addAutoHint.style.color = '#121212';
+                addAutoHint.style.borderColor = 'var(--nb-border)';
             } else if (source === 'auto') {
                 addAutoHint.textContent = 'Sugerida';
-                addAutoHint.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                addAutoHint.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full border';
+                addAutoHint.style.backgroundColor = 'var(--nb-banana)';
+                addAutoHint.style.color = '#121212';
+                addAutoHint.style.borderColor = 'var(--nb-border)';
             } else {
                 addAutoHint.classList.add('hidden');
             }
@@ -1904,7 +2282,7 @@
             btnImportConfirm.classList.toggle('opacity-50', count === 0);
 
             if (count === 0) {
-                importPreviewList.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum item restante na prévia.</p>';
+                importPreviewList.innerHTML = '<p class="text-xs font-semibold text-center py-6" style="color: var(--nb-ink-muted);">Nenhum item restante na prévia.</p>';
                 return;
             }
 
@@ -1912,32 +2290,34 @@
 
             importPreviewItems.forEach((entry, index) => {
                 const row = document.createElement('div');
-                row.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2';
+                row.className = 'p-3 rounded-xl border-2 space-y-2';
+                row.style.backgroundColor = 'var(--nb-muted)';
+                row.style.borderColor = 'var(--nb-border)';
 
                 let badgeHtml = '';
                 if (entry.manuallyAdjusted) {
-                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 shrink-0">Ajustado</span>';
+                    badgeHtml = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0" style="background:#74C0FC; color:#121212; border-color:var(--nb-border);">Ajustado</span>';
                 } else if (entry.source === 'learned') {
-                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Aprendido</span>';
+                    badgeHtml = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0" style="background:var(--nb-mint); color:#121212; border-color:var(--nb-border);">Aprendido</span>';
                 } else if (entry.source === 'auto') {
-                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600 shrink-0">Auto</span>';
+                    badgeHtml = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0" style="background:var(--nb-surface); color:var(--nb-ink); border-color:var(--nb-border);">Auto</span>';
                 } else {
-                    badgeHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">Conferir</span>';
+                    badgeHtml = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0" style="background:var(--nb-banana); color:#121212; border-color:var(--nb-border);">Conferir</span>';
                 }
 
                 row.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(entry.name)}</span>
+                        <span class="text-sm font-bold truncate" style="color: var(--nb-ink);">${escapeHtml(entry.name)}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${badgeHtml}
-                            <button type="button" class="btn-preview-remove p-1 text-slate-400 hover:text-red-500 rounded-lg" title="Remover da importação" aria-label="Remover da importação">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <button type="button" class="btn-preview-remove p-1 rounded-lg opacity-70 hover:opacity-100" style="color: var(--nb-ink-muted);" title="Remover da importação" aria-label="Remover da importação">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                                 </svg>
                             </button>
                         </div>
                     </div>
-                    <select class="select-preview-category w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <select class="select-preview-category nb-input-compact w-full px-3 py-2 text-xs font-bold rounded-lg">
                         ${optionsHtml}
                     </select>
                 `;
@@ -2203,7 +2583,33 @@
             });
         }
 
+        // Eventos de Tema (Automático do celular + seletor manual)
+        if (btnThemeToggle) {
+            btnThemeToggle.addEventListener('click', toggleQuickTheme);
+        }
+
+        themePrefButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setThemePref(btn.dataset.themePref);
+            });
+        });
+
+        if (window.matchMedia) {
+            const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const onSystemThemeChange = () => {
+                if (themePref === 'system') {
+                    applyTheme();
+                }
+            };
+            if (typeof colorSchemeQuery.addEventListener === 'function') {
+                colorSchemeQuery.addEventListener('change', onSystemThemeChange);
+            } else if (typeof colorSchemeQuery.addListener === 'function') {
+                colorSchemeQuery.addListener(onSystemThemeChange);
+            }
+        }
+
         // Inicialização
+        applyTheme();
         render();
         initSupabase();
     </script>

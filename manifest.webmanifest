@@ -1,14 +1,14 @@
 {
-  "name": "AssistenteDeCompras",
-  "short_name": "AssistenteDeCompras",
-  "description": "Assistente pessoal de lista de compras organizado por rota de corredores.",
+  "name": "Macacart",
+  "short_name": "Macacart",
+  "description": "Macacart — Assistente pessoal de lista de compras organizado por rota de corredores.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f172a",
+  "background_color": "#FAF7F0",
+  "theme_color": "#FAF7F0",
   "icons": [
     {
       "src": "./icons/icon-192.png?v=2",

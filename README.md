@@ -1,6 +1,6 @@
-# AssistenteDeCompras (PWA + Supabase)
+# Macacart (PWA + Supabase)
 
-Aplicativo pessoal de lista de compras estruturado por rota de seções, instalável no celular (**PWA**) e sincronizado na nuvem via **Supabase** com **Row Level Security (RLS)** e suporte **offline-first** (funciona mesmo sem sinal dentro do supermercado).
+Aplicativo pessoal de lista de compras com identidade **Neobrutalista** (Modo Claro e Modo Escuro automático pelo tema do celular), estruturado por rota de seções, instalável no celular (**PWA**) e sincronizado na nuvem via **Supabase** com **Row Level Security (RLS)** e suporte **offline-first** (funciona mesmo sem sinal dentro do supermercado).
 
 ## Estrutura
 
